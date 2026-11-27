@@ -11,7 +11,7 @@ html,body{height:100%;background:#050506;color:#e8e8ea;font-family:"Helvetica Ne
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .brand{position:fixed;top:max(28px,env(safe-area-inset-top));left:0;right:0;text-align:center;font-weight:300;font-size:15px;letter-spacing:.42em;padding-left:.42em;color:#d9d9dc;pointer-events:none}
 .ui{position:fixed;left:0;right:0;bottom:max(30px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none}
-.clock{font:200 44px/1 "Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#f0f0f2;text-shadow:0 0 18px rgba(255,255,255,.18)}
+.clock{font:300 48px/1 "Chakra Petch","Helvetica Neue",system-ui,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#f0f0f2;text-shadow:0 0 18px rgba(255,255,255,.18)}
 .btn{pointer-events:auto;height:40px;padding:0 20px;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.35);color:#f0f0f2;font:500 13px/1 "Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:background .2s}
 .btn:hover{background:rgba(255,255,255,.1)}
 .btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -19,6 +19,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .hint{position:fixed;top:64px;left:50%;transform:translateX(-50%);font-size:12px;color:#77777d;letter-spacing:.04em;transition:opacity .8s;pointer-events:none;white-space:nowrap}
 @media (max-width:600px){.clock{font-size:36px}}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -53,10 +54,10 @@ scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 scene.environmentIntensity=0.55;
 
 const camera=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,0.1,100);
-function frameCam(){const portrait=innerHeight>innerWidth;camera.fov=portrait?44:30;camera.position.set(0,portrait?2.9:2.6,portrait?10.2:8.8);camera.updateProjectionMatrix()}
+function frameCam(){const portrait=innerHeight>innerWidth;camera.fov=portrait?42:28;camera.position.set(0,portrait?5.2:4.5,portrait?11.2:9.8);camera.updateProjectionMatrix()}
 frameCam();
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.target.set(0,-0.7,0);controls.enableDamping=true;controls.dampingFactor=0.06;
+controls.target.set(0,-1.0,0);controls.enableDamping=true;controls.dampingFactor=0.06;
 controls.minDistance=5;controls.maxDistance=16;controls.maxPolarAngle=Math.PI*0.6;controls.minPolarAngle=Math.PI*0.18;
 controls.autoRotate=true;controls.autoRotateSpeed=0.25;
 
@@ -71,7 +72,7 @@ function dishGeo(){
   const g=new THREE.BufferGeometry(),p=[],uv=[],ix=[];
   for(let i=0;i<=SEGR;i++){const u=i/SEGR;const r=0.07+(R-0.07)*u;
     // profile: slight raised rim, gentle bowl, deep throat near the centre feeding the stem
-    const y=TOP+0.10*Math.pow(u,2.2)-0.55*Math.exp(-u*7.5);
+    const y=TOP+0.12*Math.pow(u,2.0)-0.62*Math.exp(-u*7.0);
     for(let j=0;j<=SEGA;j++){const v=j/SEGA,a=v*Math.PI*2;p.push(r*Math.cos(a),y,r*Math.sin(a));uv.push(u,v)}}
   for(let i=0;i<SEGR;i++)for(let j=0;j<SEGA;j++){const a=i*(SEGA+1)+j,b=a+SEGA+1;ix.push(a,b,a+1,b,b+1,a+1)}
   g.setIndex(ix);g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g}
@@ -81,34 +82,35 @@ dishMat.onBeforeCompile=sh=>{
   sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>
 uniform float uTime;
 float flowH(vec2 uv){
-  float u=uv.x, a=uv.y*6.2831853;
+  float u=clamp(uv.x,0.0,1.0), a=uv.y*6.2831853;
   // spiral ripples: phase winds with log-radius so the bands curl tighter toward the centre and travel inward
-  float ph=a*3.0 + log(u+0.04)*-11.0 - uTime*1.4;
-  float ph2=a*5.0 + log(u+0.04)*-15.0 - uTime*0.9 + sin(uTime*0.11)*2.0;
-  float w=sin(ph)*0.7+sin(ph2)*0.3;
-  float amp=0.018+0.05*pow(1.0-u,2.0);
+  float ph=a*4.0 + log(u+0.04)*-12.0 - uTime*1.3;
+  float ph2=a*7.0 + log(u+0.04)*-18.0 - uTime*0.85 + sin(uTime*0.11)*2.0;
+  float knot=sin(a*3.0 + log(u+0.03)*-15.0 - uTime*2.0)*exp(-u*8.0);
+  float w=sin(ph)*0.62+sin(ph2)*0.38+knot*1.0;
+  float amp=0.022+0.075*pow(clamp(1.0-u,0.0,1.0),2.2);
   float edge=smoothstep(1.0,0.86,u)*smoothstep(0.0,0.04,u);
   return w*amp*edge;
 }`);
   sh.vertexShader=sh.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
   float e=0.003; float h0=flowH(uv); float hu=flowH(uv+vec2(e,0.0)); float hv=flowH(uv+vec2(0.0,e));
   vec3 radial=normalize(vec3(position.x,0.0,position.z)+1e-5); vec3 tang=vec3(-radial.z,0.0,radial.x);
-  objectNormal=normalize(objectNormal - radial*(hu-h0)/e*0.55 - tang*(hv-h0)/e*0.09);`);
+  objectNormal=normalize(objectNormal - radial*(hu-h0)/e*0.8 - tang*(hv-h0)/e*0.14);`);
   sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  transformed.y += h0;');
 };
 const dish=new THREE.Mesh(dishGeo(),dishMat);scene.add(dish);
 // rim edge: thin torus so the plate reads as a solid piece of glass
-const rim=new THREE.Mesh(new THREE.TorusGeometry(R+0.005,0.03,14,mobile?120:220),glass());rim.rotation.x=Math.PI/2;rim.position.y=TOP+0.10;scene.add(rim);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(R+0.005,0.03,14,mobile?120:220),glass());rim.rotation.x=Math.PI/2;rim.position.y=TOP+0.12;scene.add(rim);
 
 // ---------- twisted stem
-const STEM_TOP=TOP-0.5,STEM_BOT=-1.45;
-const sg=new THREE.CylinderGeometry(0.085,0.1,STEM_TOP-STEM_BOT,48,140,true);
+const STEM_TOP=TOP-0.55,STEM_BOT=-1.95;
+const sg=new THREE.CylinderGeometry(0.07,0.075,STEM_TOP-STEM_BOT,60,220,true);
 {const pos=sg.attributes.position,v=new THREE.Vector3();for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i);const a=Math.atan2(v.z,v.x),r=Math.hypot(v.x,v.z);
-  const k=1+0.22*Math.sin(5*a+v.y*13.0);pos.setXYZ(i,Math.cos(a)*r*k,v.y,Math.sin(a)*r*k)}sg.computeVertexNormals()}
+  const k=1+0.38*Math.sin(3*a+v.y*10.0);pos.setXYZ(i,Math.cos(a)*r*k,v.y,Math.sin(a)*r*k)}sg.computeVertexNormals()}
 const stem=new THREE.Mesh(sg,glass());stem.position.y=(STEM_TOP+STEM_BOT)/2;scene.add(stem);
 // flared foot transition + base disc
-const foot=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.22,0.12,48,1,true),glass());foot.position.y=STEM_BOT+0.02;scene.add(foot);
-const base=new THREE.Mesh(new THREE.CylinderGeometry(0.88,0.9,0.05,mobile?96:160),glass());base.position.y=STEM_BOT-0.05;scene.add(base);
+const foot=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.16,0.08,48,1,true),glass());foot.position.y=STEM_BOT+0.01;scene.add(foot);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(1.08,1.1,0.035,mobile?96:160),glass());base.position.y=STEM_BOT-0.04;base.material.envMapIntensity=0.9;base.material.specularIntensity=0.5;scene.add(base);
 
 // ---------- floor with procedural caustics under the spotlight
 const FLOOR_Y=STEM_BOT-0.08;
@@ -116,16 +118,23 @@ const floorMat=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime},transparent:fa
   vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader:`uniform float uTime;varying vec2 vP;
   // cheap caustic network: sum of warped cell-like ridges, swirled to echo the vortex
+  float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+  float fbm(vec2 p){float s=0.0,a=0.5;for(int i=0;i<5;i++){s+=a*vn(p);p*=2.03;a*=0.5;}return s;}
   float c(vec2 p,float t){vec2 q=p;float s=0.0;for(int i=0;i<4;i++){float fi=float(i);q+=vec2(sin(q.y*1.7+t*0.6+fi),cos(q.x*1.9-t*0.5+fi*1.3))*0.45;s+=abs(sin(q.x*2.3)+sin(q.y*2.1));}return s;}
   void main(){
     float r=length(vP); float ang=atan(vP.y,vP.x);
     vec2 sw=vec2(cos(ang+r*0.35-uTime*0.12),sin(ang+r*0.35-uTime*0.12))*r;
-    float k=c(sw*3.4,uTime*0.8);
-    float lines=pow(clamp(1.0-k*0.17,0.0,1.0),7.0);
-    float pool=smoothstep(3.6,0.4,r);                 // spotlight pool
-    float shadow=smoothstep(0.35,1.1,r)*0.6+0.4;      // darker right under the base
-    vec3 base=vec3(0.035,0.036,0.04)+vec3(0.13)*pool*pool;
-    vec3 col=base+vec3(1.0,1.0,1.02)*lines*pool*0.55*shadow;
+    float k=c(sw*2.2,uTime*0.7);
+    float lines=pow(clamp(1.0-k*0.16,0.0,1.0),5.0);
+    float blot=smoothstep(0.45,0.85,fbm(sw*1.3+vec2(uTime*0.05,0.0)));
+    float rings=0.5+0.5*sin(r*7.0-uTime*0.9+fbm(vP*2.0)*3.0);
+    lines=lines*0.55+blot*rings*0.4;
+    float stone=fbm(vP*3.5)*0.6+fbm(vP*14.0)*0.4;
+    float pool=smoothstep(3.9,0.6,r);                 // spotlight pool
+    float shadow=smoothstep(0.5,1.5,r)*0.8+0.2;      // darker right under the base
+    vec3 base=vec3(0.03,0.031,0.034)*(0.6+stone)+vec3(0.12)*pool*pool*(0.55+stone*0.7)*(0.45+0.55*smoothstep(0.5,1.5,r));
+    vec3 col=base+vec3(1.0,1.0,1.02)*lines*pool*0.42*shadow;
     col*=smoothstep(7.0,2.5,r);
     gl_FragColor=vec4(col,1.0);
   }`});
@@ -135,7 +144,7 @@ const floor=new THREE.Mesh(new THREE.CircleGeometry(9,96),floorMat);floor.rotati
 const spot=new THREE.SpotLight(0xffffff,60,14,0.42,0.7,1.2);spot.position.set(0,6.5,0.4);spot.target.position.set(0,0,0);scene.add(spot,spot.target);
 const shaftMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
   vertexShader:'varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){vP=position;vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-  fragmentShader:'varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){float h=clamp((vP.y+3.5)/7.0,0.0,1.0);float f=pow(abs(dot(vN,vV)),3.0);float a=0.05*pow(h,1.6)*f;gl_FragColor=vec4(vec3(1.0),a);}'});
+  fragmentShader:'varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){float h=clamp((vP.y+3.5)/7.0,0.0,1.0);float f=pow(abs(dot(vN,vV)),3.0);float a=0.075*pow(h,1.4)*f;gl_FragColor=vec4(vec3(1.0),a);}'});
 const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.15,3.2,7,48,1,true),shaftMat);shaft.position.y=3.1;scene.add(shaft);
 
 // ---------- post
