@@ -17,13 +17,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .seed{font:400 12px ui-monospace,Menlo,monospace;color:#9a9aa0;min-height:16px;letter-spacing:.04em}
 .hint{position:fixed;top:64px;left:50%;transform:translateX(-50%);font-size:12px;color:#77777d;letter-spacing:.04em;transition:opacity .8s;pointer-events:none;white-space:nowrap}
-@media (max-width:600px){.clock{font-size:36px}}
+.wm{position:fixed;right:18px;bottom:max(14px,env(safe-area-inset-bottom));font:400 11px/1 "Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:.18em;color:rgba(255,255,255,.28);pointer-events:none;user-select:none}
+@media (max-width:600px){.clock{font-size:36px}.wm{right:0;left:0;text-align:center;bottom:6px}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div class="brand">LOZO STUDIO</div>
+<div class="wm">DEMO · ERIKWORKK</div>
 <div class="hint" id="hint">Drag to look around · scroll / pinch to zoom</div>
 <div class="ui">
   <div class="clock" id="clock">00:00:00:000</div>
