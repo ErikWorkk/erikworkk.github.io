@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Піцерія — демо лендінгу та бота</title>
+<style>
+:root{--bg:#120c08;--card:#1d140e;--line:#33251a;--txt:#f6ede4;--mut:#b9a594;--acc:#ff6a2b;--acc2:#ffb347;--ok:#5ad17a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:rgba(18,12,8,.8);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:800;font-size:20px;letter-spacing:.5px}.logo b{color:var(--acc)}
+.cartbtn{display:flex;gap:8px;align-items:center;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer}
+.cartbtn span{background:#fff;color:var(--acc);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:13px}
+.hero{position:relative;padding:70px 0 60px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-30%;background:radial-gradient(circle at 30% 40%,rgba(255,106,43,.35),transparent 40%),radial-gradient(circle at 75% 60%,rgba(255,179,71,.25),transparent 45%);animation:drift 14s ease-in-out infinite alternate;z-index:-1}
+@keyframes drift{to{transform:translate(6%,-4%) rotate(8deg)}}
+.hgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center}
+h1{font-size:clamp(34px,6vw,62px);line-height:1.05;font-weight:900}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);margin:18px 0 26px;font-size:18px;max-width:480px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{padding:14px 22px;border-radius:14px;font-weight:700;border:1px solid var(--line);cursor:pointer;background:transparent;color:var(--txt);font-size:15px}
+.btn.p{background:linear-gradient(90deg,var(--acc),#ff8a3d);border:0;color:#fff;box-shadow:0 10px 30px rgba(255,106,43,.35)}
+.facts{display:flex;gap:26px;margin-top:30px;color:var(--mut);font-size:14px}.facts b{display:block;color:var(--txt);font-size:22px}
+.pizza{width:min(420px,90%);margin:auto;aspect-ratio:1;animation:spin 40s linear infinite;filter:drop-shadow(0 30px 50px rgba(0,0,0,.6))}
+@keyframes spin{to{transform:rotate(360deg)}}
+section{padding:60px 0}
+h2{font-size:clamp(26px,4vw,38px);margin-bottom:8px}.sub{color:var(--mut);margin-bottom:26px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);cursor:pointer;color:var(--mut);background:none;font-size:14px}
+.tab.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;transition:.25s;display:flex;flex-direction:column}
+.item:hover{transform:translateY(-4px);border-color:#5a3d28}
+.item svg{width:110px;height:110px;margin:4px auto 10px;display:block;transition:.6s}
+.item:hover svg{transform:rotate(40deg) scale(1.05)}
+.item h3{font-size:18px}.item p{color:var(--mut);font-size:13px;flex:1;margin:4px 0 12px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.size{display:flex;gap:4px;margin-bottom:12px}.size button{flex:1;padding:5px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer;font-size:12px}
+.size button.on{border-color:var(--acc);color:var(--acc)}
+.price{font-weight:800;font-size:20px}
+.add{background:var(--acc);border:0;color:#fff;width:40px;height:40px;border-radius:12px;font-size:22px;cursor:pointer;transition:.2s}.add:active{transform:scale(.9)}
+.botgrid{display:grid;grid-template-columns:1fr 380px;gap:40px;align-items:center}
+.steps li{list-style:none;padding:12px 0 12px 44px;position:relative;color:var(--mut);border-bottom:1px dashed var(--line)}
+.steps li b{color:var(--txt)}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;background:#2a1c12;color:var(--acc);display:grid;place-items:center;font-weight:800}
+.steps{counter-reset:s}
+.phone{background:#0e1621;border-radius:30px;border:8px solid #222;height:560px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.tg-h{background:#17212b;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800}
+.tg-h small{display:block;color:#6c7883;font-size:12px}
+.chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#0e1621}
+.m{max-width:82%;padding:8px 12px;border-radius:14px;font-size:14px;white-space:pre-line;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.m.b{background:#182533;align-self:flex-start;border-bottom-left-radius:4px}
+.m.u{background:#2b5278;align-self:flex-end;border-bottom-right-radius:4px}
+.kb{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:#17212b}
+.kb button{background:#24303d;color:#e9eef3;border:0;border-radius:8px;padding:10px 6px;font-size:13px;cursor:pointer}
+.kb button:hover{background:#2f3e4e}
+.kb button.full{grid-column:1/-1}
+.drawer{position:fixed;right:0;top:0;height:100%;width:min(380px,100%);background:#1a120c;border-left:1px solid var(--line);z-index:40;transform:translateX(100%);transition:.35s;padding:22px;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer h3{display:flex;justify-content:space-between;margin-bottom:16px}.drawer h3 button{background:none;border:0;color:var(--mut);font-size:24px;cursor:pointer}
+.ci{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ci .q button{background:#2a1c12;border:0;color:var(--txt);width:24px;height:24px;border-radius:6px;cursor:pointer}
+.total{margin-top:auto;padding-top:14px;font-size:20px;font-weight:800;display:flex;justify-content:space-between}
+.empty{color:var(--mut);font-size:14px}
+footer{padding:30px 0;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+.badge{position:fixed;left:12px;bottom:10px;font-size:10px;letter-spacing:1.5px;color:rgba(255,255,255,.35);z-index:50}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--ok);color:#06210e;padding:10px 18px;border-radius:12px;font-weight:700;transition:.3s;z-index:60}
+.toast.on{transform:translate(-50%,0)}
+@media(max-width:860px){.hgrid,.botgrid{grid-template-columns:1fr}.hero{padding-top:40px}.pizza{width:70%}.phone{height:520px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><div class="logo">PIZZA<b>FORNO</b></div><button class="cartbtn" onclick="openCart()">Кошик <span id="cnt">0</span></button></div></header>
+
+<div class="hero"><div class="wrap hgrid">
+<div>
+<h1>Гаряча піца <em>за 35 хвилин</em> до ваших дверей</h1>
+<p class="lead">Тонке тісто, печемо в дров'яній печі. Оформіть замовлення на сайті або в Telegram-боті за пару кліків.</p>
+<div class="btns"><a class="btn p" href="#menu">Обрати піцу</a><a class="btn" href="#bot">Замовити в Telegram</a></div>
+<div class="facts"><div><b>35 хв</b>доставка</div><div><b>18</b>видів піци</div><div><b>від 600 грн</b>безкоштовно</div></div>
+</div>
+<svg class="pizza" viewBox="0 0 200 200" id="heroPizza"></svg>
+</div></div>
+
+<section id="menu"><div class="wrap">
+<h2>Меню</h2><p class="sub">Тестові позиції — підставимо ваше меню з фото та цінами.</p>
+<div class="tabs" id="tabs"></div>
+<div class="menu" id="list"></div>
+</div></section>
+
+<section id="bot"><div class="wrap botgrid">
+<div>
+<h2>Бот приймає замовлення сам</h2>
+<p class="sub">Спробуйте праворуч — це макет сценарію. Готове замовлення одразу падає вам у робочий чат.</p>
+<ul class="steps">
+<li><b>Вибір піци</b> з меню кнопками, без набору тексту</li>
+<li><b>Розмір і кількість</b>, добавки</li>
+<li><b>Доставка або самовивіз</b>, адреса</li>
+<li><b>Телефон</b> однією кнопкою «Поділитися номером»</li>
+<li><b>Замовлення</b> з сумою приходить адміну, клієнт отримує статус</li>
+</ul>
+</div>
+<div class="phone">
+<div class="tg-h"><div class="av">P</div><div>PizzaForno Bot<small>бот</small></div></div>
+<div class="chat" id="chat"></div>
+<div class="kb" id="kb"></div>
+</div>
+</div></section>
+
+<footer><div class="wrap">PizzaForno — демо-концепт. Адреса, графік і контакти будуть ваші.</div></footer>
+
+<div class="drawer" id="drawer"><h3>Ваше замовлення <button onclick="closeCart()">×</button></h3><div id="items"></div><div class="total"><span>Разом</span><span id="sum">0 грн</span></div><button class="btn p" style="margin-top:14px" onclick="checkout()">Оформити</button></div>
+<div class="toast" id="toast"></div>
+<div class="badge">DEMO · ERIKWORKK</div>
+
+<script>
+const P=[
+{n:"Маргарита",c:"Класика",d:"Томатний соус, моцарела, базилік",p:189,top:["#fff3d6","#5fae4a"]},
+{n:"Пепероні",c:"Класика",d:"Пепероні, моцарела, томати",p:229,top:["#c8322a","#fff3d6"]},
+{n:"4 сири",c:"Класика",d:"Моцарела, горгонзола, пармезан, чедер",p:249,top:["#ffd75e","#fff3d6"]},
+{n:"Мисливська",c:"М'ясні",d:"Мисливські ковбаски, бекон, цибуля",p:259,top:["#8a3b22","#c8322a"]},
+{n:"BBQ курка",c:"М'ясні",d:"Курка, соус BBQ, червона цибуля",p:249,top:["#d48b3a","#7a2f5a"]},
+{n:"Вегі",c:"Вегетаріанські",d:"Перець, гриби, оливки, кукурудза",p:209,top:["#5fae4a","#ffd75e"]},
+{n:"Гриби & трюфель",c:"Вегетаріанські",d:"Печериці, трюфельна олія, моцарела",p:269,top:["#9b7a5a","#3a2a1f"]}
+];
+const cats=["Усі",...new Set(P.map(x=>x.c))];let cat="Усі";const cart={};
+function pz(top,seed){let s=seed||1;const r=()=>(s=(s*9301+49297)%233280)/233280;let g=`<circle cx="100" cy="100" r="96" fill="#d9903f"/><circle cx="100" cy="100" r="84" fill="#c8402a"/><circle cx="100" cy="100" r="80" fill="#f5cf6a" opacity=".9"/>`;
+for(let i=0;i<22;i++){const a=r()*6.28,d=Math.sqrt(r())*66;g+=`<circle cx="${100+Math.cos(a)*d}" cy="${100+Math.sin(a)*d}" r="${6+r()*4}" fill="${top[i%2]}"/>`}
+for(let i=0;i<6;i++)g+=`<line x1="100" y1="100" x2="${100+Math.cos(i*1.047)*96}" y2="${100+Math.sin(i*1.047)*96}" stroke="#a5652a" stroke-width="1.2" opacity=".5"/>`;return g}
+document.getElementById('heroPizza').innerHTML=pz(["#c8322a","#5fae4a"],7);
+function renderTabs(){tabs.innerHTML=cats.map(c=>`<button class="tab ${c==cat?'on':''}" onclick="cat='${c}';renderTabs();renderList()">${c}</button>`).join('')}
+function renderList(){list.innerHTML=P.map((x,i)=>({x,i})).filter(o=>cat=="Усі"||o.x.c==cat).map(({x,i})=>`<div class="item"><svg viewBox="0 0 200 200">${pz(x.top,i+3)}</svg><h3>${x.n}</h3><p>${x.d}</p><div class="size" data-i="${i}"><button class="on" onclick="sz(this,1)">30 см</button><button onclick="sz(this,1.35)">40 см</button></div><div class="row"><span class="price" id="pr${i}">${x.p} грн</span><button class="add" onclick="add(${i})">+</button></div></div>`).join('')}
+const mult={};function sz(b,m){const box=b.parentElement,i=box.dataset.i;[...box.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');mult[i]=m;document.getElementById('pr'+i).textContent=Math.round(P[i].p*m)+' грн'}
+function add(i){const m=mult[i]||1,k=i+'_'+m;cart[k]=cart[k]||{n:P[i].n+(m>1?' 40 см':' 30 см'),p:Math.round(P[i].p*m),q:0};cart[k].q++;upd();toast(P[i].n+' у кошику')}
+function upd(){const v=Object.values(cart).filter(x=>x.q>0);cnt.textContent=v.reduce((a,b)=>a+b.q,0);items.innerHTML=v.length?Object.entries(cart).filter(e=>e[1].q>0).map(([k,x])=>`<div class="ci"><span>${x.n}</span><span class="q"><button onclick="ch('${k}',-1)">−</button> ${x.q} <button onclick="ch('${k}',1)">+</button> &nbsp;${x.p*x.q} грн</span></div>`).join(''):'<p class="empty">Поки порожньо — додайте піцу з меню.</p>';sum.textContent=v.reduce((a,b)=>a+b.p*b.q,0)+' грн'}
+function ch(k,d){cart[k].q=Math.max(0,cart[k].q+d);upd()}
+function openCart(){drawer.classList.add('open')}function closeCart(){drawer.classList.remove('open')}
+function checkout(){if(!+cnt.textContent){toast('Кошик порожній');return}closeCart();for(const k in cart)delete cart[k];upd();toast('Замовлення надіслано в Telegram адміну')}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+renderTabs();renderList();upd();
+// bot
+const st={};function msg(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;chat.appendChild(d);chat.scrollTop=1e6}
+function keys(arr){kb.innerHTML='';arr.forEach(([t,f,full])=>{const b=document.createElement('button');b.textContent=t;if(full)b.className='full';b.onclick=()=>{msg(t,'u');kb.innerHTML='';setTimeout(f,450)};kb.appendChild(b)})}
+function s0(){chat.innerHTML='';msg('Вітаємо у PizzaForno! Оберіть піцу:','b');keys(P.slice(0,6).map(x=>[x.n+' · '+x.p,()=>{st.p=x;s1()}]))}
+function s1(){msg('Розмір?','b');keys([['30 см',()=>{st.m=1;s2()}],['40 см (+35%)',()=>{st.m=1.35;s2()}]])}
+function s2(){msg('Скільки штук?','b');keys([['1',()=>{st.q=1;s3()}],['2',()=>{st.q=2;s3()}],['3',()=>{st.q=3;s3()}],['4',()=>{st.q=4;s3()}]])}
+function s3(){msg('Доставка чи самовивіз?','b');keys([['🚗 Доставка',()=>{st.d='Доставка, вул. Хрещатик 1';msg('Адреса: вул. Хрещатик 1, кв. 5','u');setTimeout(s4,500)}],['🏃 Самовивіз',()=>{st.d='Самовивіз';s4()}]])}
+function s4(){msg('Натисніть кнопку, щоб поділитися номером:','b');keys([['📱 Поділитися номером',()=>{st.t='+380 67 *** ** 12';s5()},1]])}
+function s5(){const sum=Math.round(st.p.p*st.m)*st.q;msg(`Замовлення №1048 прийнято!\n${st.p.n} ${st.m>1?'40':'30'} см × ${st.q}\n${st.d}\nСума: ${sum} грн\nОрієнтовно 35 хв.`,'b');setTimeout(()=>msg('↳ Адміну в робочий чат пішла копія з телефоном.','b'),700);keys([['Нове замовлення',s0,1]])}
+s0();
+</script>
+</body>
+</html>
