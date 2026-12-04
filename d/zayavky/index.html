@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Бот внутрішніх заявок — чернетка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:oklch(0.97 0.012 250);
+  --ink:oklch(0.24 0.03 255);
+  --muted:oklch(0.48 0.03 255);
+  --line:oklch(0.88 0.02 250);
+  --phone:oklch(0.99 0.006 250);
+  --chat:oklch(0.93 0.02 230);
+  --bubble:#fff;
+  --me:oklch(0.9 0.07 150);
+  --brand:oklch(0.55 0.15 245);
+  --accent:oklch(0.68 0.17 55);
+  --ok:oklch(0.6 0.14 150);
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Onest,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;overflow-x:hidden}
+.wrap{max-width:1200px;margin:0 auto;padding:40px 16px 64px}
+header{display:grid;gap:16px;grid-template-columns:1fr;align-items:end;margin-bottom:32px}
+.kicker{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);font-weight:600}
+h1{font-size:clamp(30px,5vw,54px);line-height:1.08;letter-spacing:-.02em;font-weight:700;max-width:16ch}
+.lead{color:var(--muted);line-height:1.55;max-width:52ch;font-size:16px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.step{font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:var(--muted);transition:all .2s var(--ease)}
+.step.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stage{display:grid;grid-template-columns:1fr;gap:24px}
+.phone{background:var(--phone);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -30px oklch(0.4 0.05 250 / .35);display:flex;flex-direction:column;height:560px}
+.top{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-family:'Space Grotesk';font-size:15px;flex:none}
+.top b{display:block;font-size:15px}
+.top small{color:var(--muted);font-size:12px}
+.chat{flex:1;background:var(--chat);padding:16px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.msg{max-width:86%;background:var(--bubble);padding:10px 12px;border-radius:14px 14px 14px 4px;font-size:14px;line-height:1.45;animation:in .3s var(--ease) both;box-shadow:0 1px 1px oklch(0.4 0.05 250 / .08)}
+.msg.me{align-self:flex-end;background:var(--me);border-radius:14px 14px 4px 14px}
+.msg .num{font-family:'Space Grotesk';font-weight:700}
+.msg .meta{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:6px;font-size:13px}
+.msg .meta span:nth-child(odd){color:var(--muted)}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-top:8px;transition:background .25s var(--ease),color .25s}
+.b-new{background:oklch(0.93 0.06 55);color:oklch(0.45 0.12 55)}
+.b-work{background:oklch(0.92 0.05 245);color:var(--brand)}
+.b-done{background:oklch(0.92 0.06 150);color:oklch(0.42 0.12 150)}
+.kb{display:grid;gap:6px;margin-top:8px}
+.kb.two{grid-template-columns:1fr 1fr}
+button{font:inherit;cursor:pointer;border:0}
+.kbtn{background:oklch(0.96 0.015 245);color:var(--brand);font-weight:600;font-size:14px;padding:11px 10px;border-radius:10px;min-height:44px;transition:transform .12s var(--ease),background .2s,opacity .2s}
+.kbtn:active{transform:scale(.97)}
+.kbtn:disabled{opacity:.35;cursor:default}
+.kbtn.pulse{box-shadow:0 0 0 0 oklch(0.68 0.17 55 / .6);animation:pulse 1.6s infinite}
+@media (hover:hover){.kbtn:not(:disabled):hover{background:oklch(0.92 0.03 245)}}
+.kbtn:focus-visible,.send:focus-visible,.reset:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.input{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--phone)}
+.input input{flex:1;border:1px solid var(--line);border-radius:99px;padding:10px 14px;font:inherit;font-size:14px;background:#fff;color:var(--ink);min-width:0}
+.send{background:var(--brand);color:#fff;border-radius:99px;padding:0 16px;font-weight:600;min-height:44px}
+.send:disabled{opacity:.4}
+.note{font-size:12px;color:var(--muted);text-align:center;padding:4px 0}
+.ping{align-self:center;font-size:12px;color:var(--muted);background:oklch(0.88 0.02 230);padding:4px 10px;border-radius:99px;animation:in .3s var(--ease) both}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px;align-items:center}
+.reset{background:transparent;border:1px solid var(--line);border-radius:99px;padding:10px 18px;color:var(--ink);min-height:44px}
+.demo{position:fixed;right:10px;bottom:8px;font-size:10px;letter-spacing:.12em;color:var(--muted);opacity:.7;font-family:'Space Grotesk'}
+@media (max-width:899px){.phone{height:480px}.phone+.phone{height:420px}}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pulse{70%{box-shadow:0 0 0 8px oklch(0.68 0.17 55 / 0)}100%{box-shadow:0 0 0 0 oklch(0.68 0.17 55 / 0)}}
+@media (min-width:900px){
+  header{grid-template-columns:1.1fr 1fr;gap:48px}
+  .stage{grid-template-columns:1fr 1.15fr;gap:32px}
+  .wrap{padding-top:72px}
+  .phone{height:600px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">Чернетка сценарію</div>
+      <h1>Заявка не губиться в робочому чаті</h1>
+    </div>
+    <div>
+      <p class="lead">Ліворуч — співробітник пише боту, праворуч — група відповідальних. Натискайте кнопки, щоб пройти повний шлях заявки від створення до «Виконано».</p>
+      <div class="steps" id="steps">
+        <span class="step on">1 · Створення</span><span class="step">2 · У групі</span><span class="step">3 · В роботі</span><span class="step">4 · Виконано</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <section class="phone" aria-label="Чат співробітника з ботом">
+      <div class="top"><div class="ava" style="background:var(--brand)">ЗБ</div><div><b>Заявки команди</b><small>бот</small></div></div>
+      <div class="chat" id="userChat"></div>
+      <div class="input"><input id="txt" placeholder="Опишіть запит…" disabled aria-label="Опис заявки"><button class="send" id="send" disabled>Надіслати</button></div>
+    </section>
+
+    <section class="phone" aria-label="Група відповідальних">
+      <div class="top"><div class="ava" style="background:var(--accent)">ВП</div><div><b>Відповідальні · заявки</b><small>3 учасники, бот — адміністратор</small></div></div>
+      <div class="chat" id="groupChat"><div class="note">Тут з'являтимуться нові заявки</div></div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <p class="lead" style="font-size:14px">Номер, автор, категорія, статус і час кожної зміни — все зберігається, тож можна додати звіт «скільки заявок закрито за тиждень».</p>
+    <button class="reset" id="reset">Почати спочатку</button>
+  </div>
+</div>
+<div class="demo">DEMO · ERIKWORKK</div>
+
+<script>
+const U=document.getElementById('userChat'),G=document.getElementById('groupChat'),txt=document.getElementById('txt'),send=document.getElementById('send');
+let num=41,cat='',ticket=null;
+const samples={'Доступи':'Потрібен доступ до спільного Google Drive відділу продажів','Технічна допомога':'Не працює принтер на 2 поверсі, пише «paper jam»','Інше':'Замовити ще 2 монітори для нових колег'};
+const t=()=>new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+function step(n){[...document.querySelectorAll('.step')].forEach((s,i)=>s.classList.toggle('on',i===n))}
+function add(box,html,cls='msg'){const d=document.createElement('div');d.className=cls;d.innerHTML=html;box.appendChild(d);box.scrollTop=box.scrollHeight;return d}
+function lock(el){el.querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.remove('pulse')})}
+function start(){
+  U.innerHTML='';G.innerHTML='<div class="note">Тут з\'являтимуться нові заявки</div>';step(0);txt.disabled=true;send.disabled=true;txt.value='';
+  const m=add(U,'Привіт, Олено! Через мене можна подати заявку відповідальним — і я повідомлю, коли її візьмуть у роботу.<div class="kb"><button class="kbtn pulse">Створити заявку</button></div>');
+  m.querySelector('button').onclick=()=>{lock(m);add(U,'Створити заявку','msg me');setTimeout(askCat,350)};
+}
+function askCat(){
+  const m=add(U,'Оберіть категорію:<div class="kb"><button class="kbtn">Доступи</button><button class="kbtn">Технічна допомога</button><button class="kbtn">Інше</button></div>');
+  m.querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.textContent;lock(m);add(U,cat,'msg me');setTimeout(()=>{add(U,'Коротко опишіть запит одним повідомленням.');txt.disabled=false;send.disabled=false;txt.value=samples[cat];txt.focus()},350)});
+}
+send.onclick=()=>{
+  const v=txt.value.trim();if(!v)return;txt.disabled=true;send.disabled=true;txt.value='';
+  add(U,v.replace(/</g,'&lt;'),'msg me');num++;
+  setTimeout(()=>{add(U,'Заявку <span class="num">№'+num+'</span> створено і передано відповідальним. Я напишу, коли статус зміниться.');postGroup(v)},400);
+};
+txt.addEventListener('keydown',e=>{if(e.key==='Enter')send.click()});
+function postGroup(v){
+  step(1);G.querySelector('.note')?.remove();
+  ticket=add(G,'<span class="num">Заявка №'+num+'</span><div class="meta"><span>Автор</span><span>Олена Коваль</span><span>Категорія</span><span>'+cat+'</span><span>Опис</span><span>'+v.replace(/</g,'&lt;')+'</span></div><span class="badge b-new" id="st">Нова · '+t()+'</span><div class="kb two"><button class="kbtn pulse" id="bw">Взяти в роботу</button><button class="kbtn" id="bd" disabled>Виконано</button></div>');
+  ticket.querySelector('#bw').onclick=work;
+}
+function work(){
+  step(2);const st=ticket.querySelector('#st');st.className='badge b-work';st.textContent='В роботі · Андрій · '+t();
+  const bw=ticket.querySelector('#bw'),bd=ticket.querySelector('#bd');bw.disabled=true;bw.classList.remove('pulse');bd.disabled=false;bd.classList.add('pulse');
+  add(G,'Андрій взяв заявку №'+num,'ping');
+  setTimeout(()=>add(U,'Заявку <span class="num">№'+num+'</span> взяв у роботу Андрій.'),400);
+  bd.onclick=done;
+}
+function done(){
+  step(3);const st=ticket.querySelector('#st');st.className='badge b-done';st.textContent='Виконано · '+t();lock(ticket);
+  add(G,'Заявку №'+num+' закрито','ping');
+  setTimeout(()=>{const m=add(U,'Заявку <span class="num">№'+num+'</span> виконано. Якщо щось не так — створіть нову або відповідайте сюди.<div class="kb"><button class="kbtn">Створити заявку</button></div>');m.querySelector('button').onclick=()=>{lock(m);add(U,'Створити заявку','msg me');setTimeout(askCat,350)}},400);
+}
+document.getElementById('reset').onclick=()=>{num=41;start()};
+start();
+</script>
+</body>
+</html>
