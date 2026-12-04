@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erik O: websites, bots, interactive</title>
+<meta name="description" content="Portfolio: landing pages, online stores, Telegram bots, Google Sheets automation, WebGL scenes and interactive demos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Freelancer portfolio hub. Dark stage with slowly drifting colour light, glass cards that tilt toward the cursor, staggered reveal. */
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth}
+body{background:#07080c;color:#eef1f6;font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.42;animation:drift 26s ease-in-out infinite alternate}
+.bg i:nth-child(1){background:#6d5cff;left:-15vmax;top:-20vmax}
+.bg i:nth-child(2){background:#00c2a8;right:-20vmax;top:10vmax;animation-duration:31s;animation-delay:-8s}
+.bg i:nth-child(3){background:#ff5a7a;left:20vmax;bottom:-30vmax;animation-duration:36s;animation-delay:-14s;opacity:.3}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.15)}100%{transform:translate(-6vmax,10vmax) scale(.95)}}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,transparent 30%,#07080c 85%)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(5vw,18px)}
+header{padding:28px 0;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.logo i{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 200deg,#6d5cff,#00c2a8,#ff5a7a,#6d5cff);animation:spin 8s linear infinite}
+@keyframes spin{to{filter:hue-rotate(360deg)}}
+.hire{height:44px;padding:0 18px;border-radius:22px;background:#eef1f6;color:#07080c;font-weight:600;display:inline-flex;align-items:center;font-size:15px}
+.hero{padding:clamp(40px,8vw,110px) 0 clamp(40px,6vw,80px)}
+.hero h1{font-size:clamp(40px,6.4vw,84px);line-height:1;letter-spacing:-.045em;font-weight:800;max-width:15ch}
+.hero h1 span{background:linear-gradient(90deg,#9f94ff,#3ee6cf,#ff8aa3,#9f94ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 9s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+.hero p{font-size:clamp(17px,1.6vw,20px);color:#aab3c2;max-width:58ch;margin-top:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.chips span{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);padding:7px 14px;border-radius:18px;font-size:14px;color:#cfd6e2}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-bottom:40px}
+.card{position:relative;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(12px);transform-style:preserve-3d;transition:transform .25s ease,border-color .3s;opacity:0;translate:0 24px}
+.card.in{opacity:1;translate:0 0;transition:opacity .7s ease,translate .7s ease,transform .25s ease,border-color .3s}
+.card:hover{border-color:rgba(255,255,255,.25)}
+.card .pic{aspect-ratio:16/10;overflow:hidden;background:#0c0e14}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease}
+.card:hover img{transform:scale(1.05)}
+.card .bd{padding:18px 20px 20px}
+.card .k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8ea0ff}
+.card h2{font-size:20px;letter-spacing:-.02em;margin:6px 0 6px;line-height:1.2}
+.card p{color:#aab3c2;font-size:14.5px}
+.card .go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-weight:600;font-size:14px}
+.card .go::after{content:"→";transition:transform .2s}
+.card:hover .go::after{transform:translateX(4px)}
+.card.wide{grid-column:span 2}
+.card.wide .pic{aspect-ratio:21/10}
+.extra{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.extra a{font-size:13px;color:#cfd6e2;border:1px solid rgba(255,255,255,.14);padding:5px 11px;border-radius:14px}
+.extra a:hover{border-color:#cfd6e2}
+.also{border-top:1px solid rgba(255,255,255,.08);padding:40px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.also div{padding:4px 0}
+.also b{display:block;font-size:17px;margin-bottom:6px}
+.also span{color:#aab3c2;font-size:14.5px}
+footer{border-top:1px solid rgba(255,255,255,.08);padding:28px 0 40px;color:#7d8696;font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:#cfd6e2;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card.wide{grid-column:span 2}.also{grid-template-columns:1fr}}
+@media (max-width:600px){.grid{grid-template-columns:1fr}.card.wide{grid-column:auto}.card.wide .pic{aspect-ratio:16/10}}
+@media (prefers-reduced-motion:reduce){.bg i,.logo i,.hero h1 span{animation:none}.card{opacity:1;translate:0 0}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <header><a class="logo" href="#"><i></i>Erik O</a><a class="hire" href="https://www.fiverr.com/erikworkk">Message me on Fiverr</a></header>
+  <section class="hero">
+    <h1>Websites and bots <span>people remember</span></h1>
+    <p>I build landing pages, online stores, Telegram bots, Google Sheets automation and interactive 3D scenes. Below are live demos: open them, play with them, click every button.</p>
+    <div class="chips"><span>HTML / CSS / JS</span><span>Three.js and shaders</span><span>Telegram bots in Python</span><span>Google Sheets automation</span><span>Animation and interaction</span></div>
+  </section>
+  <section class="grid" id="work">
+    <a class="card wide" href="../vortex/en/"><div class="pic"><img src="../thumbs/vortex.jpg" alt="Acrylic 3D table shaped like a vortex" loading="lazy"></div><div class="bd"><span class="k">WebGL · Three.js</span><h2>3D scene of an acrylic table</h2><p>Custom spiral-flow shader, refraction, Fresnel, bloom and a shape freeze for production.</p><div class="extra"><span class="go">Open</span></div></div></a>
+    <a class="card" href="../quiz/en/"><div class="pic"><img src="../thumbs/en/quiz.jpg" alt="Prize wheel" loading="lazy"></div><div class="bd"><span class="k">Quiz · promo</span><h2>Prize wheel for a promo</h2><p>Form, weighted wheel, voucher with a promo code and a leads table.</p><span class="go">Spin it</span></div></a>
+    <a class="card" href="../coffee/en/"><div class="pic"><img src="../thumbs/en/coffee.jpg" alt="Coffee shop landing page" loading="lazy"></div><div class="bd"><span class="k">Landing page</span><h2>Black &amp; White coffee shop</h2><p>Minimal site with a menu, table booking and a live "open now" status.</p><span class="go">Open</span></div></a>
+    <a class="card" href="../auto/en/"><div class="pic"><img src="../thumbs/en/auto.jpg" alt="Car parts store" loading="lazy"></div><div class="bd"><span class="k">Online store</span><h2>TORQUE car parts</h2><p>Find parts by vehicle, search by part number, cart, and orders sent to a manager in Telegram.</p><span class="go">Open</span></div></a>
+    <a class="card" href="../dental/en/"><div class="pic"><img src="../thumbs/en/dental.jpg" alt="Dental clinic site" loading="lazy"></div><div class="bd"><span class="k">Clinic website</span><h2>Yasna Dental Clinic</h2><p>Tabbed price list and online booking: service, doctor, day, free slot.</p><span class="go">Open</span></div></a>
+    <a class="card" href="../remont/en/"><div class="pic"><img src="../thumbs/en/remont.jpg" alt="Renovation landing page" loading="lazy"></div><div class="bd"><span class="k">Landing page · calculator</span><h2>Karkas apartment renovation</h2><p>Before/after slider and a cost calculator that sends the estimate with the request.</p><span class="go">Open</span></div></a>
+    <a class="card" href="../sheets/en/"><div class="pic"><img src="../thumbs/en/sheets.jpg" alt="Google Sheets automation" loading="lazy"></div><div class="bd"><span class="k">Google Sheets · Apps Script</span><h2>A spreadsheet that keeps itself up to date</h2><p>Website orders into Google Sheets, formulas, Telegram alerts and a daily 9 pm report.</p><span class="go">Try it</span></div></a>
+    <a class="card" href="https://www.fiverr.com/erikworkk/build-a-custom-telegram-bot-for-bookings-and-orders"><div class="pic"><img src="../thumbs/en/vin.jpg" alt="Car parts finder by VIN" loading="lazy"></div><div class="bd"><span class="k">Telegram bot</span><h2>Car parts finder by VIN</h2><p>VIN decoding, a request to the managers group with a "claim it" button, and a price reply to the customer.</p><span class="go">Screenshots on Fiverr</span></div></a>
+    <a class="card" href="https://www.fiverr.com/erikworkk/build-a-custom-telegram-bot-for-bookings-and-orders"><div class="pic"><img src="../thumbs/en/bot.jpg" alt="Beauty salon booking" loading="lazy"></div><div class="bd"><span class="k">Telegram bot</span><h2>Beauty salon booking</h2><p>Service, stylist, date and only free slots. The booking lands with the admin instantly.</p><span class="go">Screenshots on Fiverr</span></div></a>
+  </section>
+  <section class="also">
+    <div><b>Automation</b><span>AI assistants for Instagram Direct and Telegram, website leads into your CRM, alerts for managers.</span></div>
+    <div><b>Spreadsheets</b><span>Formulas, Apps Script, scheduled reports and Excel logic turned into web calculators.</span></div>
+    <div><b>Interactive</b><span>Quizzes, calculators and configurators that turn visitors into leads.</span></div>
+  </section>
+  <footer><span>All projects here are demos for made-up companies. Photos: Unsplash.</span><span>Orders and contact: <a href="https://www.fiverr.com/erikworkk">my Fiverr profile</a></span></footer>
+</div>
+<script>
+{
+const cards=[...document.querySelectorAll('.card')];
+const io=new IntersectionObserver(es=>es.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),i*90);io.unobserve(e.target)}}),{threshold:.15});
+cards.forEach(c=>io.observe(c));
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+  cards.forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*6}deg) rotateX(${-y*6}deg)`});c.addEventListener('pointerleave',()=>c.style.transform='')})
+}
+}
+</script>
+</body>
+</html>
