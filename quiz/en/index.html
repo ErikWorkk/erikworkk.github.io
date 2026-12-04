@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prize wheel quiz demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Promo quiz with a fortune wheel. Three screens: about -> form -> wheel -> certificate; every result is saved to a list (in production: Google Sheets + Telegram). */
+:root{--bg:#0f1530;--card:#171f45;--ink:#fff;--muted:#aab3d6;--acc:#ffcc33;--acc2:#ff5a7a;--ok:#3ddc97;--line:#2a3566}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#2b3a8a,transparent),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,Inter,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+.demo{width:100%;background:#0a0f24;color:var(--muted);font-size:13px;text-align:center;padding:8px 12px}
+.demo b{color:var(--acc)}
+.app{width:min(520px,100%);padding:28px 18px 40px;flex:1;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;gap:18px;animation:in .4s ease}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.logo{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font:900 18px Montserrat,sans-serif;color:#1b1340;box-shadow:0 10px 30px rgba(255,90,122,.35)}
+.lead{color:var(--muted);font-size:17px;margin:0}
+.prizes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.prizes div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
+.prizes b{display:block;font:800 18px Montserrat,sans-serif;color:var(--acc)}
+.prizes span{font-size:12px;color:var(--muted)}
+.list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.list li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.list i{flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,204,51,.15);color:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.btn{height:56px;border:0;border-radius:16px;background:linear-gradient(90deg,var(--acc),#ffb02e);color:#1b1340;font:800 17px Montserrat,sans-serif;cursor:pointer;width:100%;box-shadow:0 10px 24px rgba(255,190,40,.3)}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:15px;height:48px}
+.steps{display:flex;gap:6px}
+.steps span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.steps span.on{background:var(--acc)}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
+input,select{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font:16px Inter,sans-serif;outline:0;width:100%}
+input:focus,select:focus{border-color:var(--acc)}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:13px}
+.agree input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--acc)}
+.err{color:var(--acc2);font-size:13px;min-height:18px;margin:-8px 0 0}
+.wheelbox{position:relative;width:min(400px,88vw);aspect-ratio:1;margin:6px auto}
+.wheelbox svg{width:100%;height:100%;transition:transform 5.2s cubic-bezier(.12,.66,.12,1);filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #fff;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));z-index:2}
+.hub{position:absolute;inset:0;margin:auto;width:22%;height:22%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d8dcf0);display:grid;place-items:center;font:900 13px Montserrat,sans-serif;color:#1b1340;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;z-index:2;border:0}
+.cert{background:linear-gradient(135deg,#fff7d6,#ffe08a);color:#1b1340;border-radius:22px;padding:24px;position:relative;overflow:hidden}
+.cert::before,.cert::after{content:"";position:absolute;width:40px;height:40px;border-radius:50%;background:var(--bg);top:50%;transform:translateY(-50%)}
+.cert::before{left:-20px}.cert::after{right:-20px}
+.cert small{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;opacity:.7}
+.cert .sum{font:900 52px/1 Montserrat,sans-serif;margin:8px 0}
+.code{display:flex;justify-content:space-between;align-items:center;border-top:2px dashed rgba(27,19,64,.25);margin-top:16px;padding-top:14px;gap:10px}
+.code b{font:800 20px Montserrat,sans-serif;letter-spacing:.08em}
+.code button{border:0;background:#1b1340;color:#fff;border-radius:10px;height:38px;padding:0 14px;font-weight:600;cursor:pointer}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.admin{margin-top:22px;background:#0a0f24;border:1px solid var(--line);border-radius:16px;padding:16px}
+.admin h3{font-size:16px;margin-bottom:4px}
+.admin p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+td.s{color:var(--acc);font-weight:700;text-align:right}
+canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media (max-width:420px){.prizes b{font-size:15px}.cert .sum{font-size:42px}}
+@media (prefers-reduced-motion:reduce){.wheelbox svg{transition-duration:.01s}.screen{animation:none}}
+</style>
+</head>
+<body>
+<div class="demo">Client demo · logo, copy, prizes and colors adapt to your brand</div>
+<main class="app">
+  <section class="screen on" id="s1">
+    <div class="logo">LOGO</div>
+    <h1>Spin the wheel and win up to $500</h1>
+    <p class="lead">Offer ends December 1. Sign up for our program, spin the prize wheel and get your voucher right on the screen.</p>
+    <div class="prizes"><div><b>$100</b><span>voucher</span></div><div><b>$250</b><span>voucher</span></div><div><b>$300</b><span>voucher</span></div><div><b>$500</b><span>voucher</span></div></div>
+    <ul class="list">
+      <li><i>1</i><span>Tell us about yourself, it takes 30 seconds</span></li>
+      <li><i>2</i><span>Spin the wheel: one try per phone number</span></li>
+      <li><i>3</i><span>Get a voucher with a promo code, our manager will call you</span></li>
+    </ul>
+    <button class="btn" data-go="s2">Join now</button>
+  </section>
+
+  <section class="screen" id="s2">
+    <div class="steps"><span class="on"></span><span class="on"></span><span></span></div>
+    <h2>A few words about you</h2>
+    <form id="form" style="display:grid;gap:14px" novalidate>
+      <label>Name<input id="fn" autocomplete="name" placeholder="Olena"></label>
+      <label>Phone<input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 555 123 4567"></label>
+      <label>City<input id="ct" placeholder="Austin"></label>
+      <label>Which program are you interested in?<select id="pg"><option>Standard</option><option>Premium</option><option>Custom</option><option>Not sure yet</option></select></label>
+      <label class="agree"><input type="checkbox" id="ag"> I agree to the privacy policy and offer terms</label>
+      <p class="err" id="err"></p>
+      <button class="btn" type="submit">Go to the wheel</button>
+    </form>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="steps"><span class="on"></span><span class="on"></span><span class="on"></span></div>
+    <h2 id="hi">your turn!</h2>
+    <div class="wheelbox"><div class="pointer"></div><svg id="wheel" viewBox="-200 -200 400 400"></svg><button class="hub" id="spin">SPIN</button></div>
+    <button class="btn" id="spin2">Spin the wheel</button>
+    <p class="note">One try per phone number</p>
+  </section>
+
+  <section class="screen" id="s4">
+    <h2>Congratulations! 🎉</h2>
+    <div class="cert"><small>Gift voucher</small><div class="sum" id="sum">—</div><div id="who"></div><div class="code"><span>Promo code<br><b id="code">—</b></span><button id="copy">Copy</button></div></div>
+    <p class="lead" style="font-size:15px">Save your promo code. Our manager will call you today and explain how to use the voucher. Valid until December 31, 2026.</p>
+    <button class="btn ghost" id="again">Try again (demo)</button>
+    <div class="admin"><h3>What the business owner sees</h3><p>In the live version every result is saved to Google Sheets and sent to you in Telegram.</p><div class="tbl"><table><thead><tr><th>Time</th><th>Name</th><th>Phone</th><th>City</th><th>Program</th><th>Prize</th><th>Code</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+  </section>
+</main>
+<canvas id="conf"></canvas>
+<script>
+{
+const $=s=>document.querySelector(s);
+const SEG=[{v:100,c:'#5b6cff'},{v:500,c:'#ff5a7a'},{v:250,c:'#3ddc97'},{v:300,c:'#ffcc33'},{v:100,c:'#8a5bff'},{v:250,c:'#22c1e6'},{v:300,c:'#ff8a3d'},{v:500,c:'#ff5a7a'}];
+// weights per prize (business decides odds); demo: 10k most frequent
+const W={100:45,250:30,300:17,500:8};
+const n=SEG.length,a=360/n;
+let rows=[];try{rows=JSON.parse(localStorage.getItem('quizRows')||'[]')}catch(e){}
+// draw wheel
+const svg=$('#wheel');let g='';
+SEG.forEach((s,i)=>{const a0=(i*a-90-a/2)*Math.PI/180,a1=((i+1)*a-90-a/2)*Math.PI/180,R=196;
+ g+=`<path d="M0 0 L${R*Math.cos(a0)} ${R*Math.sin(a0)} A${R} ${R} 0 0 1 ${R*Math.cos(a1)} ${R*Math.sin(a1)} Z" fill="${s.c}" stroke="#0f1530" stroke-width="3"/>`;
+ g+=`<text transform="rotate(${i*a}) translate(0 -128) rotate(90)" fill="#fff" font-family="Montserrat,sans-serif" font-weight="900" font-size="24" text-anchor="middle" dominant-baseline="middle" style="paint-order:stroke" stroke="rgba(0,0,0,.25)" stroke-width="3">$${s.v}</text>`});
+g+=`<circle r="198" fill="none" stroke="#fff" stroke-width="6"/>`;for(let i=0;i<24;i++){const t=i*15*Math.PI/180;g+=`<circle cx="${190*Math.sin(t)}" cy="${-190*Math.cos(t)}" r="3.5" fill="#fff"/>`}
+svg.innerHTML=g;
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo({top:0,behavior:'smooth'})};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+let user=null,spun=false,rot=0;
+const normPhone=p=>p.replace(/\D/g,'').replace(/^0/,'380');
+$('#form').onsubmit=e=>{e.preventDefault();const fn=$('#fn').value.trim(),ph=$('#ph').value.trim(),ct=$('#ct').value.trim();
+ const err=$('#err');if(fn.length<2){err.textContent='Please enter your name';return}if(normPhone(ph).length<7){err.textContent='Please enter a full phone number';return}if(!$('#ag').checked){err.textContent='Please accept the offer terms';return}
+ if(rows.some(r=>normPhone(r.ph)===normPhone(ph))){err.textContent='This number has already played, one try per number';return}
+ err.textContent='';user={fn,ph,ct,pg:$('#pg').value};$('#hi').textContent=`${fn}, your turn!`;spun=false;show('s3')};
+function pick(){const tot=Object.values(W).reduce((x,y)=>x+y,0);let r=Math.random()*tot;for(const [v,w] of Object.entries(W)){if((r-=w)<0)return +v}return 10000}
+function spin(){if(spun||!user)return;spun=true;$('#spin2').disabled=true;
+ const v=pick(),idx=SEG.map((s,i)=>s.v===v?i:-1).filter(i=>i>=0);const i=idx[Math.floor(Math.random()*idx.length)];
+ const jitter=(Math.random()-.5)*a*.6;rot+=360*6+(360-(rot%360))-i*a+jitter;svg.style.transform=`rotate(${rot}deg)`;
+ setTimeout(()=>win(v),5400)}
+$('#spin').onclick=spin;$('#spin2').onclick=spin;
+function win(v){const code='AK'+String(v)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+ $('#sum').textContent='$'+v;$('#who').textContent=user.fn+(user.ct?', '+user.ct:'');$('#code').textContent=code;
+ const t=new Date();rows.unshift({t:t.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),...user,v,code});try{localStorage.setItem('quizRows',JSON.stringify(rows.slice(0,50)))}catch(e){}
+ drawRows();show('s4');confetti()}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawRows(){$('#rows').innerHTML=rows.map(r=>`<tr><td>${esc(r.t)}</td><td>${esc(r.fn)}</td><td>${esc(r.ph)}</td><td>${esc(r.ct||'—')}</td><td>${esc(r.pg)}</td><td class="s">${'$'+esc(r.v)}</td><td>${esc(r.code)}</td></tr>`).join('')}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#code').textContent);$('#copy').textContent='Copied'}catch(e){$('#copy').textContent='Select the code'}};
+$('#again').onclick=()=>{user=null;$('#form').reset();$('#spin2').disabled=false;$('#copy').textContent='Copy';show('s2')};
+// seed demo rows
+if(!rows.length){rows=[{t:'14:12',fn:'Iryna',ph:'+1 512 *** ** 41',ct:'Denver',pg:'Standard',v:250,code:'AK250-7QXD'},{t:'13:47',fn:'Max',ph:'+1 646 *** ** 08',ct:'Austin',pg:'Premium',v:100,code:'AK100-K2PZ'}]}
+drawRows();
+// confetti
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#conf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const P=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:4+Math.random()*5,c:SEG[Math.floor(Math.random()*n)].c,a:Math.random()*6}));
+ let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore()});if(++f<220)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height)})()}
+}
+</script>
+</body>
+</html>
