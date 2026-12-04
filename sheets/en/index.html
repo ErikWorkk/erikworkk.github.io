@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Sheets automation demo · ErikWorkk</title>
+<meta name="description" content="Demo: website orders land in Google Sheets, get calculated by formulas, ping Telegram and a daily report arrives every evening.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Niche: small business operations (orders, stock, reports). Mood: precise, calm, trustworthy, a bit crafty.
+   Scales: variance 5, motion 5, density 7. Hook: a live spreadsheet in the hero that fills itself, recalculates and pings Telegram. */
+:root{
+  --paper:oklch(97.5% .008 145);
+  --paper-2:oklch(94.5% .012 145);
+  --line:oklch(88% .015 145);
+  --ink:oklch(24% .025 150);
+  --ink-2:oklch(42% .02 150);
+  --ink-3:oklch(56% .018 150);
+  --green:oklch(52% .14 150);
+  --green-soft:oklch(92% .05 150);
+  --tg:oklch(62% .13 240);
+  --warm:oklch(72% .14 70);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-io:cubic-bezier(.65,0,.35,1);
+}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,18px)}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;text-decoration:none}
+.brand b{width:28px;height:28px;border-radius:7px;background:var(--green);display:grid;place-items:center}
+.brand b::before{content:"";width:14px;height:14px;background:
+  linear-gradient(var(--paper),var(--paper)) 0 4px/100% 1.5px no-repeat,
+  linear-gradient(var(--paper),var(--paper)) 0 9px/100% 1.5px no-repeat,
+  linear-gradient(90deg,var(--paper),var(--paper)) 5px 0/1.5px 100% no-repeat;border:1.5px solid var(--paper);border-radius:2px}
+.back{font-size:14px;color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+
+/* HERO: split, text left, live sheet right */
+.hero{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(24px,5vw,64px) 0 clamp(56px,7vw,96px)}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:600}
+h1{font-size:clamp(36px,5.2vw,68px);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin-top:14px}
+h1 em{font-style:normal;color:var(--green)}
+.lead{font-size:clamp(17px,1.5vw,19px);color:var(--ink-2);max-width:46ch;margin-top:20px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{height:48px;padding:0 22px;border-radius:12px;border:0;font:600 16px Onest,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:transform .15s var(--ease-out),background-color .2s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.btn.pri{background:var(--green);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+@media (hover:hover){.btn.pri:hover{background:oklch(46% .14 150)}.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink-3)}}
+.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:28px;margin-top:36px}
+.facts div{font-size:14px;color:var(--ink-3)}
+.facts strong{display:block;font-size:24px;color:var(--ink);letter-spacing:-.02em}
+
+/* Sheet mock */
+.stage{position:relative}
+.sheet{background:#fff;border-radius:14px;box-shadow:0 1px 0 var(--line),0 24px 60px -24px oklch(30% .05 150 / .25);overflow:hidden;border:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--paper)}
+.bar .doc{font-weight:600;font-size:14px}
+.bar .saved{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.fx{display:flex;align-items:center;border-bottom:1px solid var(--line);font-size:13px}
+.fx .ref{width:64px;padding:8px 12px;border-right:1px solid var(--line);color:var(--ink-3)}
+.fx .f{padding:8px 12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx .f i{font-style:normal;color:var(--green)}
+.grid{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:540px}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;white-space:nowrap}
+thead th{background:var(--paper-2);font-weight:600;color:var(--ink-2);font-size:12px;position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.rn{background:var(--paper-2);color:var(--ink-3);width:34px;text-align:center;font-size:11px}
+tbody tr.new{animation:rowIn .5s var(--ease-out)}
+tbody tr.new td{background:var(--green-soft)}
+tbody tr.new td{transition:background-color 1.6s ease .5s}
+tbody tr.settled td{background:#fff}
+tbody tr.settled td.rn{background:var(--paper-2)}
+@keyframes rowIn{from{opacity:0;transform:translateY(-6px)}}
+td.sel{outline:2px solid var(--green);outline-offset:-2px}
+td[data-f]{cursor:pointer}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.p-new{background:oklch(93% .05 240);color:oklch(42% .12 240)}
+.p-paid{background:var(--green-soft);color:oklch(38% .12 150)}
+.p-wait{background:oklch(94% .06 75);color:oklch(45% .1 60)}
+tfoot td{font-weight:700;background:var(--paper)}
+.tabs{display:flex;gap:2px;padding:6px 10px;background:var(--paper);font-size:12px;color:var(--ink-3)}
+.tabs span{padding:4px 12px;border-radius:6px}
+.tabs .on{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+
+/* Telegram toast */
+.tg{position:absolute;right:-12px;bottom:-28px;width:min(300px,78%);background:#fff;border-radius:14px;box-shadow:0 18px 40px -16px oklch(30% .05 240 / .35),0 0 0 1px var(--line);padding:12px 14px;font-size:13px;opacity:0;transform:translateY(12px) scale(.98);transform-origin:bottom right;transition:opacity .3s var(--ease-out),transform .3s var(--ease-out);pointer-events:none}
+.tg.show{opacity:1;transform:none}
+.tg .who{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px;color:var(--tg)}
+.tg .who i{width:20px;height:20px;border-radius:50%;background:var(--tg);display:grid;place-items:center}
+.tg .who i::before{content:"";width:9px;height:9px;background:#fff;clip-path:polygon(0 45%,100% 0,70% 100%,45% 65%)}
+.tg p{margin-top:6px;line-height:1.45;color:var(--ink)}
+.tg small{display:block;color:var(--ink-3);margin-top:4px}
+
+/* Sections */
+section{padding:clamp(56px,8vw,112px) 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(28px,3.4vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800;max-width:20ch}
+.sub{color:var(--ink-2);max-width:60ch;margin-top:14px;font-size:17px}
+
+/* Try it: form -> sheet */
+.try{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px;margin-top:40px;align-items:start}
+form{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+form h3{font-size:18px;letter-spacing:-.01em}
+form p{font-size:13px;color:var(--ink-3);margin-top:2px}
+label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-top:16px}
+input,select{display:block;width:100%;height:44px;margin-top:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);padding:0 12px;font:15px Onest,sans-serif;color:var(--ink);transition:border-color .15s}
+input:focus,select:focus{outline:none;border-color:var(--green);background:#fff}
+input[aria-invalid=true]{border-color:oklch(58% .17 25)}
+.err{font-size:12px;color:oklch(50% .16 25);min-height:16px;margin-top:4px}
+form .btn{width:100%;justify-content:center;margin-top:12px}
+.log{display:grid;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;opacity:.45;transition:opacity .3s var(--ease-out)}
+.step.on{opacity:1}
+.step .dot{flex:none;width:26px;height:26px;border-radius:50%;background:var(--paper-2);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ink-3);transition:background-color .2s}
+.step.on .dot{background:var(--green);color:#fff}
+.step b{display:block;font-size:15px}
+.step span{font-size:13px;color:var(--ink-2)}
+
+/* What I automate: a ledger list, not cards */
+.ledger{margin-top:40px;border-top:1.5px solid var(--ink)}
+.ledger li{list-style:none;display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1.3fr) auto;gap:20px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line)}
+.ledger .no{color:var(--ink-3);font-size:13px}
+.ledger h3{font-size:19px;letter-spacing:-.01em}
+.ledger p{color:var(--ink-2);font-size:15px}
+.ledger .pr{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Code */
+.code{margin-top:40px;background:oklch(22% .02 150);color:oklch(92% .01 150);border-radius:14px;overflow:hidden}
+.code .h{display:flex;justify-content:space-between;padding:10px 16px;font-size:12px;color:oklch(70% .02 150);border-bottom:1px solid oklch(30% .02 150)}
+.code pre{padding:18px 20px;overflow-x:auto;font-size:13px;line-height:1.65}
+.k{color:oklch(78% .12 150)}.s{color:oklch(82% .1 75)}.c{color:oklch(60% .02 150)}
+
+.end{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px}
+footer{padding:32px 0 48px;color:var(--ink-3);font-size:13px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.wm{position:fixed;right:12px;bottom:10px;font-size:10px;letter-spacing:.14em;color:var(--ink-3);opacity:.7;z-index:5}
+
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .hero,.try{grid-template-columns:1fr}
+  .tg{right:8px;bottom:-24px}
+  .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}.facts strong{font-size:18px}.facts div{font-size:12px;line-height:1.35}
+  .cta .btn{flex:1;justify-content:center;padding:0 12px;font-size:15px;white-space:nowrap}
+  .bar .saved{display:none}
+  thead th:nth-child(2),tbody td:nth-child(2){display:none}
+  tfoot td:nth-child(2){font-size:12px}
+  table{min-width:0}
+  .lead{margin-top:14px}
+  .ledger li{grid-template-columns:36px minmax(0,1fr);row-gap:4px}
+  .ledger li p{grid-column:2}.ledger li .pr{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#"><b></b>Sheets automation</a>
+    <a class="back" href="../../">← All work</a>
+  </header>
+
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Google Sheets · Apps Script · Excel</span>
+      <h1>Sheets that <em>run themselves</em></h1>
+      <p class="lead">Website orders drop into Google Sheets, formulas calculate totals and statuses, your manager gets a Telegram alert instantly, and a daily report arrives at 9 pm. No more copy and paste.</p>
+      <div class="cta">
+        <a class="btn pri" href="#try">Try the demo</a>
+        <a class="btn ghost" href="#code">See the code</a>
+      </div>
+      <div class="facts">
+        <div><strong>2 h</strong>less manual entry a day</div>
+        <div><strong>0</strong>calculation mistakes</div>
+        <div><strong>1–3 days</strong>for a typical setup</div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="sheet" aria-label="Google Sheet demo with orders">
+        <div class="bar"><span class="doc">Orders · Peony Flower Shop</span><span class="saved" id="saved">All changes saved</span></div>
+        <div class="fx mono"><span class="ref" id="ref">F2</span><span class="f" id="fx"><i>=</i>D2*E2</span></div>
+        <div class="grid">
+          <table>
+            <thead><tr><th class="rn"></th><th>Time</th><th>Client</th><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Total</th><th>Status</th></tr></thead>
+            <tbody id="rows"></tbody>
+            <tfoot><tr><td class="rn"></td><td colspan="5" class="tl">Total today</td><td class="n" id="total" data-f="=SUM(G2:G)">$0</td><td id="cnt">0 orders</td></tr></tfoot>
+          </table>
+        </div>
+        <div class="tabs"><span class="on">Orders</span><span>Stock</span><span>Report</span></div>
+      </div>
+      <div class="tg" id="tg" role="status" aria-live="polite">
+        <div class="who"><i></i>Shop bot · managers</div>
+        <p id="tgText">New order</p>
+        <small>just now</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="try">
+  <div class="wrap">
+    <h2 class="rv">Send an order and watch what happens</h2>
+    <p class="sub rv">This is a simulation: website form → new row → formulas → manager alert. In a real project it is exactly the same, just with your sheet and your Telegram.</p>
+    <div class="try">
+      <form id="f" novalidate class="rv">
+        <h3>Order a bouquet</h3>
+        <p>The form on the shop website</p>
+        <label for="nm">Name</label>
+        <input id="nm" autocomplete="name" placeholder="Olena">
+        <div class="err" id="e-nm"></div>
+        <label for="ph">Phone</label>
+        <input id="ph" inputmode="tel" autocomplete="tel" placeholder="+1 555 123 4567">
+        <div class="err" id="e-ph"></div>
+        <label for="it">Bouquet</label>
+        <select id="it">
+          <option value="Peonies, 15|58">Peonies, 15 — $58</option>
+          <option value="Tulips, 25|39">Tulips, 25 — $39</option>
+          <option value="Roses, 11|48">Roses, 11 — $48</option>
+          <option value="Flower box|70">Flower box — $70</option>
+        </select>
+        <label for="q">Quantity</label>
+        <input id="q" type="number" min="1" max="20" value="1">
+        <button class="btn pri" id="sb" type="submit">Send order</button>
+      </form>
+      <div class="log" aria-live="polite">
+        <div class="step" id="s1"><span class="dot">1</span><div><b>Order received</b><span>The site posts data to Apps Script (webhook). No third-party services, no monthly fees.</span></div></div>
+        <div class="step" id="s2"><span class="dot">2</span><div><b>New row in the sheet</b><span>Time, client, item, price. Phone numbers are cleaned up to one format.</span></div></div>
+        <div class="step" id="s3"><span class="dot">3</span><div><b>Formulas recalculate</b><span>Row total, daily total, stock left. The “New” status is color coded.</span></div></div>
+        <div class="step" id="s4"><span class="dot">4</span><div><b>Telegram alert</b><span>The manager sees the order in a second and can tap “Take it”.</span></div></div>
+        <div class="step" id="s5"><span class="dot">5</span><div><b>Report at 9 pm</b><span>A time trigger sends the summary: orders, revenue, best seller.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="rv">What I can automate</h2>
+    <ul class="ledger">
+      <li class="rv"><span class="no mono">01</span><h3>Formulas and structure</h3><p>Calculations, pivot tables, conditional formatting, input validation, dropdowns.</p><span class="pr">from $15</span></li>
+      <li class="rv"><span class="no mono">02</span><h3>Website forms into a sheet</h3><p>A form on any site (WordPress, Wix, Webflow, custom code) writes straight into Google Sheets.</p><span class="pr">from $30</span></li>
+      <li class="rv"><span class="no mono">03</span><h3>Telegram and email alerts</h3><p>New order, status change, low stock: the right person gets a message.</p><span class="pr">from $35</span></li>
+      <li class="rv"><span class="no mono">04</span><h3>Scheduled reports</h3><p>Daily or weekly summaries: revenue, plan vs actual, top products, PDF by email.</p><span class="pr">from $45</span></li>
+      <li class="rv"><span class="no mono">05</span><h3>Excel to web calculator</h3><p>Your spreadsheet logic moves to your website: clients get a price and leave a request.</p><span class="pr">from $80</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="code">
+  <div class="wrap">
+    <h2 class="rv">A piece of real code</h2>
+    <p class="sub rv">Apps Script that receives the order, writes the row and alerts the manager. You get the code and a short guide, and all access stays with you.</p>
+    <div class="code rv">
+      <div class="h mono"><span>Code.gs</span><span>Google Apps Script</span></div>
+<pre class="mono"><span class="c">// Receive an order from the website form (Deploy → Web app)</span>
+<span class="k">function</span> doPost(e) {
+  <span class="k">const</span> d = JSON.parse(e.postData.contents);
+  <span class="k">const</span> sh = SpreadsheetApp.getActive().getSheetByName(<span class="s">'Orders'</span>);
+  <span class="k">const</span> phone = normalizePhone(d.phone);          <span class="c">// normalize to one format</span>
+  sh.appendRow([<span class="k">new</span> Date(), d.name, phone, d.item, d.qty, d.price,
+                <span class="s">'=E'</span> + (sh.getLastRow() + 1) + <span class="s">'*F'</span> + (sh.getLastRow() + 1), <span class="s">'New'</span>]);
+  notify(<span class="s">`New order\n${d.name}, ${phone}\n${d.item} × ${d.qty}`</span>);
+  <span class="k">return</span> ContentService.createTextOutput(<span class="s">'ok'</span>);
+}
+
+<span class="k">function</span> notify(text) {
+  <span class="k">const</span> p = PropertiesService.getScriptProperties();  <span class="c">// token is not in the code</span>
+  UrlFetchApp.fetch(<span class="s">'https://api.telegram.org/bot'</span> + p.getProperty(<span class="s">'TG_TOKEN'</span>) + <span class="s">'/sendMessage'</span>, {
+    method: <span class="s">'post'</span>, payload: { chat_id: p.getProperty(<span class="s">'TG_CHAT'</span>), text }
+  });
+}
+
+<span class="c">// Time trigger "daily at 9 pm" → report</span>
+<span class="k">function</span> dailyReport() {
+  <span class="k">const</span> rows = SpreadsheetApp.getActive().getSheetByName(<span class="s">'Orders'</span>).getDataRange().getValues()
+    .filter(r =&gt; r[0] <span class="k">instanceof</span> Date &amp;&amp; r[0].toDateString() === <span class="k">new</span> Date().toDateString());
+  <span class="k">const</span> sum = rows.reduce((s, r) =&gt; s + r[4] * r[5], 0);
+  notify(<span class="s">`Today: ${rows.length} orders, $${sum} total`</span>);
+}</pre>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap end">
+    <div>
+      <h2 class="rv">Show me your spreadsheet and I will tell you what can run on autopilot</h2>
+      <p class="sub rv">Free estimate. A typical setup takes 1–3 days.</p>
+    </div>
+    <a class="btn pri rv" href="https://www.fiverr.com/erikworkk">Message me on Fiverr</a>
+  </div>
+</div>
+</section>
+
+<div class="wrap"><footer><span>Demo project: data is made up, the shop does not exist.</span><span>ErikWorkk · erikworkk.github.io</span></footer></div>
+<div class="wm mono">DEMO · ERIKWORKK</div>
+
+<script>
+(()=>{
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rowsEl=document.getElementById('rows'),totalEl=document.getElementById('total'),cntEl=document.getElementById('cnt');
+  const refEl=document.getElementById('ref'),fxEl=document.getElementById('fx'),saved=document.getElementById('saved');
+  const tg=document.getElementById('tg'),tgText=document.getElementById('tgText');
+  const fmt=n=>'$'+n.toLocaleString('en-US');
+  let data=[], shown=0, tgTimer;
+
+  const seed=[
+    ['09:14','Iryna K.','Tulips, 25',1,39,'paid'],
+    ['10:02','Max D.','Roses, 11',2,48,'paid'],
+    ['11:37','Oksana P.','Flower box',1,70,'wait'],
+  ];
+  const label={paid:['Paid','p-paid'],wait:['Pending','p-wait'],new:['New','p-new']};
+
+  function select(td){
+    document.querySelectorAll('td.sel').forEach(x=>x.classList.remove('sel'));
+    td.classList.add('sel');
+    refEl.textContent=td.dataset.ref||'';
+    const f=td.dataset.f||'';
+    fxEl.innerHTML=f.startsWith('=')?'<i>=</i>'+f.slice(1):f;
+  }
+
+  function animateNumber(el,to){
+    const from=parseInt(el.dataset.v||'0',10);el.dataset.v=to;
+    if(reduce){el.textContent=fmt(to);return}
+    const t0=performance.now(),d=600;
+    const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  }
+
+  function addRow(r,isNew){
+    data.push(r);const i=data.length+1;
+    const [t,name,item,q,price,st]=r;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="rn">${i}</td><td class="mono">${t}</td><td>${name}</td><td>${item}</td>`+
+      `<td class="n mono">${q}</td><td class="n mono">${fmt(price)}</td>`+
+      `<td class="n mono" data-ref="G${i}" data-f="=E${i}*F${i}">${fmt(q*price)}</td>`+
+      `<td data-ref="H${i}" data-f="${label[st][0]}"><span class="pill ${label[st][1]}">${label[st][0]}</span></td>`;
+    if(isNew){tr.classList.add('new');setTimeout(()=>{tr.classList.add('settled')},60)}
+    rowsEl.appendChild(tr);
+    const sum=data.reduce((s,r)=>s+r[3]*r[4],0);
+    animateNumber(totalEl,sum);
+    cntEl.textContent=data.length+' orders';
+    totalEl.dataset.ref='G'+(data.length+2);
+    select(tr.children[6]);
+    saved.textContent='Saving…';setTimeout(()=>saved.textContent='All changes saved',700);
+    return tr;
+  }
+
+  function ping(text){
+    tgText.textContent=text;tg.classList.add('show');
+    clearTimeout(tgTimer);tgTimer=setTimeout(()=>tg.classList.remove('show'),3800);
+  }
+
+  rowsEl.addEventListener('click',e=>{const td=e.target.closest('td[data-f]');if(td)select(td)});
+  totalEl.addEventListener('click',()=>select(totalEl));
+
+  // Auto-fill the sheet on load (the hook)
+  seed.forEach((r,k)=>setTimeout(()=>{
+    addRow(r,true);
+    if(k===seed.length-1)ping(`New order: ${r[1]}, ${r[2]} × ${r[3]}, ${fmt(r[3]*r[4])}`);
+  }, reduce?0:500+k*700));
+
+  // Form
+  const f=document.getElementById('f'),nm=document.getElementById('nm'),ph=document.getElementById('ph'),
+        it=document.getElementById('it'),q=document.getElementById('q'),sb=document.getElementById('sb');
+    function err(el,id,msg){el.setAttribute('aria-invalid',msg?'true':'false');document.getElementById(id).textContent=msg||''}
+  const steps=[...document.querySelectorAll('.step')];
+  f.addEventListener('submit',e=>{
+    e.preventDefault();
+    const n=nm.value.trim(),digits=ph.value.replace(/\D/g,'');
+    err(nm,'e-nm',n.length<2?'Please enter a name':'');
+    err(ph,'e-ph',digits.length<7?'Please enter a valid phone':'');
+    if(n.length<2||digits.length<7)return;
+    sb.disabled=true;sb.textContent='Sending…';
+    steps.forEach(s=>s.classList.remove('on'));
+    const [item,price]=it.value.split('|');const qty=Math.max(1,Math.min(20,parseInt(q.value||'1',10)));
+    const now=new Date(),t=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    const gap=reduce?0:550;
+    setTimeout(()=>steps[0].classList.add('on'),gap*0);
+    setTimeout(()=>{steps[1].classList.add('on');addRow([t,n,item,qty,+price,'new'],true);
+      document.querySelector('.stage').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})},gap*1);
+    setTimeout(()=>steps[2].classList.add('on'),gap*2);
+    setTimeout(()=>{steps[3].classList.add('on');ping(`New order: ${n}, ${item} × ${qty}, ${fmt(qty*price)}`)},gap*3);
+    setTimeout(()=>{steps[4].classList.add('on');sb.disabled=false;sb.textContent='Send another';f.reset();q.value=1},gap*4);
+  });
+
+  // Reveal on scroll
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.12});
+  document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%5)*60+'ms';io.observe(el)});
+})();
+</script>
+</body>
+</html>
