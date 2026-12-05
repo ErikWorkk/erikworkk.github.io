@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EPM Solutions — redesign concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1012; --bg2:#12171a; --line:#25303499; --ink:#e7ece9; --mute:#93a09c;
+  --acc:#ff8a2a; --acc2:#7fd1c3;
+  --f-d:'Chakra Petch',sans-serif; --f-m:'JetBrains Mono',monospace; --f-b:'Onest',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--f-b);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.grid-bg{position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse at 60% 40%,#000 30%,transparent 80%);opacity:.5}
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,4vw,48px);
+  background:linear-gradient(#0d1012ee,#0d101200)}
+.logo{font-family:var(--f-d);font-weight:700;letter-spacing:.08em;font-size:15px}
+.logo b{color:var(--acc)}
+nav{display:flex;gap:28px;font-family:var(--f-m);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+nav a{transition:color .15s}
+@media(hover:hover){nav a:hover{color:var(--ink)}}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:1px solid var(--acc);color:var(--bg);background:var(--acc);
+  font-family:var(--f-m);font-size:12px;letter-spacing:.1em;text-transform:uppercase;transition:transform .15s,background .15s}
+.btn.ghost{background:transparent;color:var(--ink);border-color:#3a4649}
+.btn:active{transform:scale(.97)}
+@media(hover:hover){.btn:hover{background:#ffa057}.btn.ghost:hover{background:#ffffff0d}}
+.btn:focus-visible,nav a:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+
+.hero{position:relative;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);align-items:end;padding:96px clamp(16px,4vw,48px) 40px}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0d1012e6 0%,#0d101299 35%,#0d101200 60%)}
+@media(max-width:860px){.hero::after{background:linear-gradient(#0d101200 30%,#0d1012d9 58%,#0d1012 85%)}}
+.hero-copy{position:relative;z-index:2;max-width:640px;pointer-events:none}
+.hero-copy *{pointer-events:auto}
+.tag{font-family:var(--f-m);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);margin-bottom:18px;display:flex;gap:10px;align-items:center}
+.tag i{width:8px;height:8px;background:var(--acc);display:inline-block;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+h1{font-family:var(--f-d);font-weight:600;font-size:clamp(38px,6.4vw,84px);line-height:1.02;letter-spacing:-.02em;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{margin-top:20px;color:var(--mute);font-size:clamp(15px,1.3vw,18px);line-height:1.6;max-width:52ch}
+.cta{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+.hud{position:absolute;z-index:2;right:clamp(16px,4vw,48px);top:96px;font-family:var(--f-m);font-size:11px;color:var(--mute);text-align:right;line-height:1.9;letter-spacing:.06em}
+.hud b{color:var(--ink);font-weight:500}
+.hud .live{color:var(--acc)}
+.stations{position:absolute;z-index:2;right:clamp(16px,4vw,48px);bottom:40px;display:flex;gap:6px}
+.stations button{font-family:var(--f-m);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:#12171acc;border:1px solid #2b3639;
+  min-height:44px;padding:0 14px;cursor:pointer;transition:color .15s,border-color .15s}
+.stations button.on{color:var(--bg);background:var(--acc);border-color:var(--acc)}
+@media(hover:hover){.stations button:hover:not(.on){color:var(--ink);border-color:#4a585b}}
+
+section{position:relative;padding:112px clamp(16px,4vw,48px);border-top:1px solid #1d2629}
+.sec-head{display:grid;grid-template-columns:200px 1fr;gap:24px;margin-bottom:56px}
+.sec-head span{font-family:var(--f-m);font-size:12px;color:var(--acc);letter-spacing:.1em}
+h2{font-family:var(--f-d);font-weight:600;font-size:clamp(28px,3.6vw,48px);line-height:1.08;letter-spacing:-.01em;text-transform:uppercase;max-width:20ch}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #1d2629}
+.stat{padding:32px 24px;border-right:1px solid #1d2629}
+.stat:last-child{border-right:0}
+.stat .n{font-family:var(--f-d);font-size:clamp(40px,4.6vw,64px);font-weight:600;line-height:1}
+.stat .n sup{font-size:.4em;color:var(--acc);vertical-align:top}
+.stat p{margin-top:12px;color:var(--mute);font-size:14px;line-height:1.5}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;counter-reset:s}
+.step{padding:24px 20px 28px;border-left:1px solid #1d2629;position:relative}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:var(--f-m);font-size:12px;color:var(--acc2);display:block;margin-bottom:40px}
+.step h3{font-family:var(--f-d);font-size:20px;font-weight:600;text-transform:uppercase;letter-spacing:.01em}
+.step p{margin-top:10px;color:var(--mute);font-size:14px;line-height:1.55}
+.step .bar{position:absolute;left:-1px;top:0;width:1px;height:0;background:var(--acc);transition:height .9s cubic-bezier(.16,1,.3,1)}
+.in .step .bar{height:100%}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+footer{padding:40px clamp(16px,4vw,48px);border-top:1px solid #1d2629;display:flex;justify-content:space-between;font-family:var(--f-m);font-size:11px;color:var(--mute);letter-spacing:.06em}
+.demo{position:fixed;right:10px;bottom:8px;z-index:20;font-family:var(--f-m);font-size:9px;letter-spacing:.14em;color:#93a09c88}
+
+@media(max-width:860px){
+  nav{display:none}
+  .hud{top:76px;font-size:10px}
+  .hero{align-items:end;padding-bottom:28px}
+  .stations{position:relative;right:auto;bottom:auto;margin-top:20px;flex-wrap:wrap;z-index:2}
+  .hero{grid-template-rows:1fr auto auto}
+  .sec-head{grid-template-columns:1fr;gap:12px;margin-bottom:36px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid #1d2629}
+  .steps{grid-template-columns:1fr}
+  .step{border-left:0;border-top:1px solid #1d2629;padding-left:0}
+  .step::before{margin-bottom:12px}
+  .step .bar{display:none}
+  section{padding:64px 16px}
+  header .btn{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<header>
+  <a class="logo" href="#">EPM<b>/</b>SOLUTIONS</a>
+  <nav><a href="#solutions">Solutions</a><a href="#process">Process</a><a href="#">Industries</a><a href="#">Cases</a></nav>
+  <a class="btn" href="#">Get a quote</a>
+</header>
+
+<section class="hero" style="border-top:0">
+  <canvas id="scene" aria-label="3D wireframe of a packaging line"></canvas>
+  <div class="hud" aria-hidden="true">
+    LINE&nbsp;<b>PL-04</b> · LIQUIDS / PET<br>
+    THROUGHPUT&nbsp;<b id="bph">6 000</b> BPH<br>
+    STATION&nbsp;<b id="stn">FILLING</b><br>
+    STATUS&nbsp;<span class="live">● RUNNING</span>
+  </div>
+  <div class="hero-copy">
+    <div class="tag"><i></i>Packaging &amp; production lines · Tallinn</div>
+    <h1>One partner.<br>The whole <em>line.</em></h1>
+    <p class="lead">From specification to start-up: filling, bagging, flow-pack, cartoning and palletizing — integrated, tested and installed as one working system.</p>
+    <div class="cta"><a class="btn" href="#">Get a quote →</a><a class="btn ghost" href="#process">How we work</a></div>
+  </div>
+  <div class="stations" role="tablist" aria-label="Line stations">
+    <button class="on" data-i="0">Filling</button><button data-i="1">Capping</button><button data-i="2">Labeling</button><button data-i="3">Cartoning</button><button data-i="4">Palletizing</button>
+  </div>
+</section>
+
+<section id="solutions">
+  <div class="sec-head reveal"><span>[01] SCOPE</span><h2>Machines from partners. Responsibility from us.</h2></div>
+  <div class="stats reveal">
+    <div class="stat"><div class="n" data-to="1">0</div><p>contract and one contact for the full line</p></div>
+    <div class="stat"><div class="n" data-to="10">0</div><p>solution areas, from filling to palletizing</p></div>
+    <div class="stat"><div class="n" data-to="5">0</div><p>stages, from consultation to service</p></div>
+    <div class="stat"><div class="n" data-to="4">0</div><p>core industries: food, pharma, chemicals, consumer goods</p></div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="sec-head reveal"><span>[02] PROCESS</span><h2>From drawing to first pallet</h2></div>
+  <div class="steps reveal">
+    <div class="step"><i class="bar"></i><h3>Specify</h3><p>Product, format, speed targets and floor plan.</p></div>
+    <div class="step"><i class="bar" style="transition-delay:.08s"></i><h3>Layout</h3><p>Line drawing with stations, buffers and footprint.</p></div>
+    <div class="step"><i class="bar" style="transition-delay:.16s"></i><h3>Build</h3><p>Machines from partners, one control logic.</p></div>
+    <div class="step"><i class="bar" style="transition-delay:.24s"></i><h3>FAT &amp; install</h3><p>Tested before shipping, installed on site.</p></div>
+    <div class="step"><i class="bar" style="transition-delay:.32s"></i><h3>Support</h3><p>Spare parts, service and line upgrades.</p></div>
+  </div>
+</section>
+
+<footer><span>EPM SOLUTIONS · REDESIGN CONCEPT</span><span>FUTURISTIC INDUSTRIAL / 3D WIREFRAME</span></footer>
+<div class="demo">DEMO · ERIKWORKK</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const cv=document.getElementById('scene');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+const mob=matchMedia('(max-width:860px)').matches;
+R.setPixelRatio(Math.min(devicePixelRatio,mob?1.5:2));
+const S=new THREE.Scene();
+const C=new THREE.PerspectiveCamera(mob?52:38,1,.1,200);
+const ACC=0xff8a2a, TEAL=0x7fd1c3, DIM=0x3d4a4d;
+const M=(c,o=1)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o});
+const wire=(geo,c,o)=>new THREE.LineSegments(new THREE.EdgesGeometry(geo),M(c,o));
+const line=new THREE.Group();S.add(line);
+
+// floor grid
+const g=new THREE.GridHelper(60,60,0x2a3538,0x1a2225);g.position.y=-.01;S.add(g);
+
+// conveyor
+const L=26;
+const belt=wire(new THREE.BoxGeometry(L,.25,1.4),DIM,1);belt.position.y=.9;line.add(belt);
+for(let x=-L/2;x<=L/2;x+=2){const leg=wire(new THREE.BoxGeometry(.08,.9,1.3),DIM,.8);leg.position.set(x,.45,0);line.add(leg)}
+const rollers=[];for(let x=-L/2+.25;x<L/2;x+=.5){const r=wire(new THREE.CylinderGeometry(.09,.09,1.4,8),0x2c3739,1);r.rotation.x=Math.PI/2;r.position.set(x,1.02,0);line.add(r);rollers.push(r)}
+
+// stations
+const stX=[-9,-4.5,0,4.5,9.5];
+const stations=[];
+function frame(x,w,h,d){const gr=new THREE.Group();gr.add(wire(new THREE.BoxGeometry(w,h,d),DIM,.9));gr.position.set(x,h/2,0);line.add(gr);return gr}
+// filler: carousel
+let s=frame(stX[0],3,3.6,2.6);const car=new THREE.Group();for(let i=0;i<12;i++){const n=wire(new THREE.CylinderGeometry(.06,.02,.7,6),TEAL,.9);const a=i/12*Math.PI*2;n.position.set(Math.cos(a)*.9,.6,Math.sin(a)*.9);car.add(n)}car.add(wire(new THREE.CylinderGeometry(1.1,1.1,.2,24),TEAL,.6));car.position.y=.4;s.add(car);stations.push(s);
+// capper
+s=frame(stX[1],2,3.2,2);const cap=wire(new THREE.CylinderGeometry(.25,.25,1,10),TEAL,.9);cap.position.y=.3;s.add(cap);stations.push(s);
+// labeler: rolls
+s=frame(stX[2],2.2,2.8,2.4);const rolls=[];for(const z of[-.7,.7]){const r=wire(new THREE.CylinderGeometry(.45,.45,.3,20),TEAL,.8);r.position.set(0,-.2,z);s.add(r);rolls.push(r)}stations.push(s);
+// cartoner
+s=frame(stX[3],3,2.6,2.6);for(let i=0;i<3;i++){const b=wire(new THREE.BoxGeometry(.7,.5,.7),TEAL,.6);b.position.set(-.8+i*.8,-.6,0);s.add(b)}stations.push(s);
+// palletizer: robot arm
+s=new THREE.Group();s.position.set(stX[4],0,0);line.add(s);
+const base=wire(new THREE.CylinderGeometry(.5,.6,.5,12),TEAL,.9);base.position.y=.25;s.add(base);
+const j1=new THREE.Group();j1.position.y=.5;s.add(j1);
+const a1=wire(new THREE.BoxGeometry(.3,2,.3),TEAL,.9);a1.position.y=1;const j2=new THREE.Group();j2.position.y=2;j1.add(a1,j2);
+const a2=wire(new THREE.BoxGeometry(1.8,.25,.25),TEAL,.9);a2.position.x=.9;j2.add(a2);
+const grip=wire(new THREE.BoxGeometry(.5,.4,.5),ACC,1);grip.position.set(1.8,-.3,0);j2.add(grip);
+const pal=wire(new THREE.BoxGeometry(2,.2,2),DIM,1);pal.position.set(1.2,.1,1.8);s.add(pal);
+for(let i=0;i<4;i++){const b=wire(new THREE.BoxGeometry(.8,.5,.8),DIM,.9);b.position.set(.75+(i%2)*.9,.45,1.35+Math.floor(i/2)*.9);s.add(b)}
+stations.push(s);
+
+// highlight box
+const hl=wire(new THREE.BoxGeometry(1,1,1),ACC,1);S.add(hl);
+
+// bottles
+const bottleGeo=new THREE.EdgesGeometry(new THREE.LatheGeometry([[.0,0],[.18,0],[.2,.05],[.2,.45],[.1,.62],[.08,.75],[0,.75]].map(p=>new THREE.Vector2(p[0],p[1])),8));
+const bottles=[];for(let i=0;i<26;i++){const b=new THREE.LineSegments(bottleGeo,M(0xc9d4d0,.85));b.position.set(-L/2+i,1.03,0);line.add(b);bottles.push(b)}
+
+// camera rig
+let cur=0,tx=stX[0],mx=0,my=0;
+const lbl=['FILLING','CAPPING','LABELING','CARTONING','PALLETIZING'];
+const btns=[...document.querySelectorAll('.stations button')];
+function pick(i){cur=i;btns.forEach((b,k)=>b.classList.toggle('on',k===i));document.getElementById('stn').textContent=lbl[i];auto=0}
+btns.forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t0=performance.now(),auto=0,camX=stX[0],vis=true;
+new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+const bph=document.getElementById('bph');
+function tick(now){
+  requestAnimationFrame(tick);if(!vis)return;
+  const dt=Math.min((now-t0)/1000,.05);t0=now;const sp=reduce?0:1;
+  auto+=dt;if(auto>5){pick((cur+1)%5);}
+  bottles.forEach(b=>{b.position.x+=dt*1.2*sp;if(b.position.x>L/2)b.position.x-=L;const near=stX.some(x=>Math.abs(b.position.x-x)<.6);b.material.color.setHex(near?ACC:0xc9d4d0)});
+  rollers.forEach(r=>r.rotation.y+=dt*6*sp);
+  car.rotation.y+=dt*1.2*sp;cap.rotation.y+=dt*4*sp;cap.position.y=.3+Math.sin(now/300)*.15*sp;rolls.forEach(r=>r.rotation.y-=dt*2*sp);
+  const k=now/1000;j1.rotation.y=Math.sin(k*.9)*1.1*sp-.4;j2.rotation.z=Math.sin(k*1.8)*.25*sp;
+  // highlight
+  const st=stations[cur];const box=new THREE.Box3().setFromObject(st);const sz=box.getSize(new THREE.Vector3()),ce=box.getCenter(new THREE.Vector3());
+  hl.scale.lerp(sz.addScalar(.3),.12);hl.position.lerp(ce,.12);hl.material.opacity=.6+Math.sin(now/250)*.3;
+  camX+=(stX[cur]-camX)*.04;
+  const off=mob?{x:0,y:5.5,z:13}:{x:-3,y:5,z:11};
+  C.position.set(camX+off.x+mx*3,off.y-my*2,off.z);
+  C.lookAt(camX+(mob?0:-3.5),mob?-1.2:1.4,0);
+  bph.textContent=(6000+Math.round(Math.sin(k*.7)*40)).toLocaleString('en').replace(',',' ');
+  R.render(S,C);
+}
+requestAnimationFrame(tick);
+
+// reveal + counters
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target);
+  e.target.querySelectorAll('[data-to]').forEach(n=>{const to=+n.dataset.to;let v=0;const st=performance.now();const f=t=>{const p=Math.min((t-st)/900,1);n.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}),{threshold:.2});
+document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
+</script>
+</body>
+</html>
