@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Клуб традиційної стрільби з лука · Дніпро (demo)</title>
+<meta name="description" content="Клуб традиційної стрільби з лука у Дніпрі: тренування для дорослих і дітей, луки клубу, запис у Telegram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:oklch(0.23 0.035 150);
+  --forest-2:oklch(0.29 0.04 148);
+  --moss:oklch(0.52 0.07 135);
+  --parch:oklch(0.95 0.025 85);
+  --parch-2:oklch(0.89 0.035 80);
+  --ink:oklch(0.22 0.02 140);
+  --muted:oklch(0.45 0.025 140);
+  --rust:oklch(0.62 0.15 48);
+  --rust-d:oklch(0.55 0.15 45);
+  --gold:oklch(0.82 0.11 85);
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Manrope,sans-serif;color:var(--ink);background:var(--parch);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:"Cormorant Garamond",serif;font-weight:600;line-height:1.08;letter-spacing:-0.015em}
+a{color:inherit}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.cap{font-size:12px;text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+
+/* nav */
+nav{position:absolute;inset:0 0 auto 0;z-index:5;color:var(--parch)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+.logo{display:flex;gap:10px;align-items:center;font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:700;text-decoration:none}
+.logo svg{width:30px;height:30px}
+.navr{display:flex;gap:28px;align-items:center}
+.navr a.l{text-decoration:none;font-size:14px;opacity:.85}
+@media (hover:hover){.navr a.l:hover{opacity:1}}
+.lang{display:flex;border:1px solid oklch(0.95 0.025 85 / .35);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:inherit;font:600 12px Manrope;padding:7px 12px;cursor:pointer;letter-spacing:.08em}
+.lang button.on{background:var(--parch);color:var(--forest)}
+.lang button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+/* hero */
+.hero{position:relative;min-height:100dvh;background:radial-gradient(120% 90% at 75% 40%,var(--forest-2),var(--forest) 60%);color:var(--parch);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;min-height:100dvh;align-items:center;gap:24px}
+.htxt{position:relative;z-index:2;padding-top:76px}
+.htxt .cap{color:var(--gold)}
+.hero h1{font-size:clamp(44px,6.4vw,86px);margin:18px 0 22px}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero p.lead{max-width:44ch;font-size:clamp(16px,1.4vw,18px);opacity:.86}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font:600 15px Manrope;text-decoration:none;border:0;cursor:pointer;transition:transform .15s var(--ease),background .2s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn.p{background:var(--rust);color:#fff}
+@media (hover:hover){.btn.p:hover{background:var(--rust-d)}.btn.g:hover{background:oklch(0.95 0.025 85 / .12)}}
+.btn.g{background:transparent;color:var(--parch);box-shadow:inset 0 0 0 1px oklch(0.95 0.025 85 / .4)}
+.btn svg{width:18px;height:18px}
+.stage{position:relative;height:100dvh;margin-right:calc((100vw - min(1200px,100vw - 40px))/-2)}
+#c{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:manipulation;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.score{position:absolute;left:8%;bottom:12%;z-index:3;display:flex;gap:18px;align-items:flex-end;pointer-events:none}
+.score .n{font-family:"Cormorant Garamond",serif;font-size:64px;line-height:1;color:var(--gold);transition:transform .3s var(--ease)}
+.score .n.bump{transform:scale(1.18)}
+.score small{display:block;font-size:12px;opacity:.7;max-width:20ch;line-height:1.4}
+.hint{position:absolute;right:8%;top:22%;z-index:3;font-size:13px;opacity:.75;display:flex;gap:8px;align-items:center;pointer-events:none}
+.hint i{width:28px;height:1px;background:currentColor;display:block}
+.reset{position:absolute;right:8%;bottom:12%;z-index:3;background:none;border:1px solid oklch(0.95 0.025 85 / .35);color:var(--parch);border-radius:999px;font:600 13px Manrope;padding:10px 16px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s}
+.reset.on{opacity:1;pointer-events:auto}
+.leaves{position:absolute;inset:auto 0 -2px 0;height:90px;z-index:2;pointer-events:none;color:var(--parch)}
+
+/* knot divider */
+.knot{display:flex;justify-content:center;color:var(--moss);margin:0 auto}
+.knot svg{width:120px;height:28px}
+
+section{padding:112px 0}
+.sh{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;align-items:end;margin-bottom:56px}
+.sh .cap{color:var(--rust)}
+.sh h2{font-size:clamp(36px,4.6vw,60px);margin-top:12px}
+.sh p{color:var(--muted);max-width:56ch}
+
+/* about */
+.about{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center}
+.ph{position:relative;border-radius:4px 120px 4px 4px;overflow:hidden;aspect-ratio:4/5;background:linear-gradient(160deg,oklch(0.45 0.06 140),oklch(0.28 0.04 150));display:flex;align-items:flex-end;padding:24px;color:var(--parch)}
+.ph svg.tree{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.ph span{position:relative;font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:40px;border-top:1px solid var(--parch-2)}
+.facts div{padding:22px 16px 0 0}
+.facts b{display:block;font-family:"Cormorant Garamond",serif;font-size:44px;line-height:1;color:var(--forest)}
+.facts span{font-size:14px;color:var(--muted)}
+.about p+p{margin-top:16px}
+
+/* schedule */
+.sched{background:var(--forest);color:var(--parch)}
+.sched .sh p{color:oklch(0.95 0.025 85 / .72)}
+.sched .sh .cap{color:var(--gold)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid oklch(0.95 0.025 85 / .18)}
+.day{padding:18px 12px 22px;border-right:1px solid oklch(0.95 0.025 85 / .1);min-height:150px}
+.day:last-child{border-right:0}
+.day h4{font:600 12px Manrope;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:14px}
+.slot{display:block;padding:10px;border-radius:8px;background:oklch(0.95 0.025 85 / .07);margin-bottom:8px;font-size:13px;line-height:1.35}
+.slot b{display:block;font-size:15px;color:var(--gold)}
+.slot.kid{background:oklch(0.62 0.15 48 / .22)}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px}
+.price{padding:28px;border:1px solid oklch(0.95 0.025 85 / .18);border-radius:16px;display:flex;flex-direction:column;gap:10px}
+.price.hi{background:var(--parch);color:var(--ink);border-color:transparent}
+.price h3{font-size:28px}
+.price .v{font-family:"Cormorant Garamond",serif;font-size:52px;line-height:1}
+.price .v small{font:500 15px Manrope;opacity:.7}
+.price p{font-size:14px;opacity:.78;flex:1}
+.price .btn{align-self:flex-start;margin-top:8px}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:200px;gap:12px}
+.gal div{border-radius:6px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:14px;color:var(--parch);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.gal div::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 30% 20%,oklch(1 0 0 / .12),transparent)}
+.gal .a{grid-column:span 2;grid-row:span 2;background:linear-gradient(150deg,oklch(0.5 0.08 130),oklch(0.3 0.05 150))}
+.gal .b{background:linear-gradient(150deg,oklch(0.62 0.12 60),oklch(0.4 0.08 45))}
+.gal .c{background:linear-gradient(150deg,oklch(0.42 0.05 160),oklch(0.26 0.03 160))}
+.gal .d{grid-column:span 2;background:linear-gradient(150deg,oklch(0.7 0.08 90),oklch(0.48 0.07 110))}
+
+/* contacts */
+.cont{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:stretch}
+.cl{display:flex;flex-direction:column;gap:22px}
+.cl .row{padding-bottom:18px;border-bottom:1px solid var(--parch-2)}
+.cl .row .cap{color:var(--muted);font-size:11px}
+.cl .row div{font-size:18px;font-weight:600;margin-top:4px}
+.map{position:relative;border-radius:16px;overflow:hidden;min-height:360px;background:var(--parch-2)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map a{position:absolute;left:20px;bottom:20px}
+.cl .btn.g{color:var(--forest);box-shadow:inset 0 0 0 1px var(--forest)}
+@media (hover:hover){.cl .btn.g:hover{background:oklch(0.23 0.035 150 / .06)}}
+
+footer{background:var(--forest);color:oklch(0.95 0.025 85 / .65);padding:36px 0;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.demo{position:fixed;right:12px;bottom:10px;z-index:50;font:600 10px Manrope;letter-spacing:.12em;color:var(--ink);background:oklch(0.95 0.025 85 / .85);padding:5px 9px;border-radius:4px}
+
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .navr a.l{display:none}
+  .hero .wrap{grid-template-columns:1fr;grid-template-rows:auto auto;min-height:auto;gap:0}
+  #c{-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent);mask-image:linear-gradient(180deg,#000 75%,transparent)}
+  .stage{order:-1;height:50dvh;min-height:330px;margin:0 -20px}
+  .htxt{padding:0 0 88px}
+  .hero h1{margin-top:12px}
+  .score{left:20px;bottom:10px}.score .n{font-size:46px}
+  .hint{right:20px;top:86px}
+  .reset{right:20px;bottom:14px}
+  section{padding:68px 0}
+  .sh,.about,.cont{grid-template-columns:1fr;gap:24px}
+  .days{grid-template-columns:1fr 1fr;}
+  .day{border-bottom:1px solid oklch(0.95 0.025 85 / .1);min-height:0}
+  .prices{grid-template-columns:1fr}
+  .gal{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
+  .ph{aspect-ratio:5/4}
+}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 4c10 6 10 18 0 24"/><path d="M8 4v24"/><path d="M4 16h24M24 13l4 3-4 3"/></svg><span data-i="brand">Ясень</span></a>
+  <div class="navr">
+    <a class="l" href="#about" data-i="n1">Про клуб</a><a class="l" href="#sched" data-i="n2">Розклад і ціни</a><a class="l" href="#gal" data-i="n3">Галерея</a><a class="l" href="#cont" data-i="n4">Контакти</a>
+    <div class="lang" role="group" aria-label="Мова"><button class="on" data-l="uk">UA</button><button data-l="en">EN</button></div>
+  </div>
+</div></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="htxt">
+      <div class="cap" data-i="hcap">Клуб традиційної стрільби з лука · Дніпро</div>
+      <h1 data-i="h1">Тиша лісу, <em>натяг тятиви</em> і точний постріл</h1>
+      <p class="lead" data-i="lead">Вчимо стріляти з традиційних луків без прицілів і стабілізаторів. Перше заняття з інструктором, лук і стріли клубу видаємо на місці.</p>
+      <div class="ctas">
+        <a class="btn p" href="#" data-tg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 3.6 2.9 10.8c-1.2.5-1.2 1.3 0 1.6l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.6-1.4ZM9.9 14.6l-.4 4.1-1.5-4.8 10.7-6.8-8.8 7.5Z"/></svg><span data-i="cta1">Записатися в Telegram</span></a>
+        <a class="btn g" href="tel:+380000000000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-i="cta2">Подзвонити</span></a>
+      </div>
+    </div>
+    <div class="stage">
+      <canvas id="c" aria-label="Інтерактивна мішень: клікніть, щоб вистрілити"></canvas>
+      <div class="hint"><i></i><span data-i="hint">Клікніть по мішені, щоб вистрілити</span></div>
+      <div class="score"><div class="n" id="sc">0</div><small id="scl" data-i="score">очок за серію з 6 стріл</small></div>
+      <button class="reset" id="rs" data-i="reset">Зібрати стріли</button>
+    </div>
+  </div>
+  <svg class="leaves" viewBox="0 0 1440 90" preserveAspectRatio="none" fill="currentColor"><path d="M0 90V60c60-8 90-40 150-30s80 30 140 22 90-46 160-40 100 40 170 34 110-30 180-26 90 30 160 26 110-42 180-36 100 34 160 30 90-20 140-16v126Z"/></svg>
+</header>
+
+<section id="about"><div class="wrap about">
+  <div class="rv">
+    <div class="cap" style="color:var(--rust)" data-i="acap">Про клуб</div>
+    <h2 style="font-size:clamp(36px,4.6vw,60px);margin:12px 0 24px" data-i="ah">Стрільба як у давнину, тренування як сьогодні</h2>
+    <p data-i="a1">Ми стріляємо з дерев'яних і рогових луків, тренуємось на відкритому стрільбищі біля лісу та в критому залі взимку. Інструктор ставить техніку з першого заняття, щоб не довелося переучуватись.</p>
+    <p data-i="a2">Приходять і ті, хто вперше тримає лук, і ті, хто готується до турнірів з історичної стрільби. Діти з 9 років займаються в окремих групах.</p>
+    <div class="facts"><div><b>2017</b><span data-i="f1">рік заснування</span></div><div><b>18</b><span data-i="f2">луків у клубі</span></div><div><b>9+</b><span data-i="f3">років, дитячі групи</span></div></div>
+  </div>
+  <div class="ph rv"><svg class="tree" viewBox="0 0 400 500" fill="none" stroke="oklch(0.95 0.025 85)" stroke-width="1"><path d="M200 500V260M200 330l-70-60M200 300l80-70M200 380l-50-30M200 260l-40-90M200 260l40-110M160 170l-40-40M240 150l50-40"/><circle cx="200" cy="160" r="120" stroke-dasharray="2 6"/><circle cx="200" cy="160" r="70" stroke-dasharray="2 6"/></svg><span data-i="photo">Тут буде ваше фото з тренування</span></div>
+</div></section>
+
+<div class="knot"><svg viewBox="0 0 120 28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 14h38M82 14h38"/><path d="M60 3c-9 0-14 7-14 11s5 11 14 11 14-7 14-11S69 3 60 3Z"/><path d="M46 14c6-8 22-8 28 0M46 14c6 8 22 8 28 0"/></svg></div>
+
+<section id="sched" class="sched"><div class="wrap">
+  <div class="sh rv"><div><div class="cap" data-i="scap">Розклад і вартість</div><h2 data-i="sh">Обирайте зручний час</h2></div><p data-i="sp">Групи до 8 людей, щоб інструктор бачив кожного. Помаранчеві слоти — дитячі групи.</p></div>
+  <div class="days rv" id="days"></div>
+  <div class="prices">
+    <div class="price rv"><h3 data-i="p1h">Перше заняття</h3><div class="v">300 <small>грн</small></div><p data-i="p1t">90 хвилин з інструктором, лук і стріли клубу, інструктаж з безпеки.</p><a class="btn g" href="#" data-tg data-i="pb">Записатися</a></div>
+    <div class="price hi rv"><h3 data-i="p2h">Абонемент 8 занять</h3><div class="v">1 900 <small data-i="pm">грн / місяць</small></div><p data-i="p2t">Двічі на тиждень у групі, спорядження клубу, участь у клубних турнірах.</p><a class="btn p" href="#" data-tg data-i="pb2">Обрати абонемент</a></div>
+    <div class="price rv"><h3 data-i="p3h">Індивідуально</h3><div class="v">600 <small>грн</small></div><p data-i="p3t">Заняття сам на сам з інструктором: техніка, підбір лука, підготовка до турніру.</p><a class="btn g" href="#" data-tg data-i="pb">Записатися</a></div>
+  </div>
+</div></section>
+
+<section id="gal"><div class="wrap">
+  <div class="sh rv"><div><div class="cap" data-i="gcap">Галерея</div><h2 data-i="gh">Як це виглядає</h2></div><p data-i="gp">Фото з тренувань і турнірів клубу. У фінальній версії — ваші знімки з переглядом на весь екран.</p></div>
+  <div class="gal rv"><div class="a" data-i="g1">Стрільбище біля лісу</div><div class="b" data-i="g2">Турнір «Осінній ясень»</div><div class="c" data-i="g3">Луки клубу</div><div class="d" data-i="g4">Дитяча група</div></div>
+</div></section>
+
+<section id="cont" style="padding-top:0"><div class="wrap">
+  <div class="sh rv"><div><div class="cap" data-i="ccap">Контакти</div><h2 data-i="ch">Приїжджайте на пробне заняття</h2></div><p data-i="cp">Напишіть у Telegram зручний день, і ми забронюємо для вас місце та лук.</p></div>
+  <div class="cont">
+    <div class="cl rv">
+      <div class="row"><div class="cap" data-i="c1">Адреса</div><div data-i="addr">Дніпро, вул. Лісова, 12 (адреса-приклад)</div></div>
+      <div class="row"><div class="cap">Telegram</div><div>@club_example</div></div>
+      <div class="row"><div class="cap" data-i="c3">Телефон</div><div>+380 00 000 00 00</div></div>
+      <div class="ctas" style="margin-top:4px"><a class="btn p" href="#" data-tg data-i="cta1">Записатися в Telegram</a><a class="btn g" href="tel:+380000000000" data-i="cta2">Подзвонити</a></div>
+    </div>
+    <div class="map rv">
+      <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice"><rect width="600" height="400" fill="oklch(0.9 0.03 110)"/><path d="M0 260C120 230 200 300 320 270S520 200 600 230V400H0Z" fill="oklch(0.82 0.05 140)"/><path d="M-10 120 610 60M120 -10 200 410M380 -10 330 410M-10 330 610 300" stroke="oklch(0.98 0.01 90)" stroke-width="10"/><path d="M0 200C150 180 250 160 600 150" stroke="oklch(0.78 0.06 230)" stroke-width="18" fill="none"/><g transform="translate(355 245)"><circle r="26" fill="oklch(0.62 0.15 48 / .25)"/><path d="M0 0c-10-14-14-20-14-27a14 14 0 0 1 28 0c0 7-4 13-14 27Z" fill="oklch(0.62 0.15 48)"/><circle cy="-27" r="5" fill="#fff"/></g></svg>
+      <a class="btn p" href="https://maps.google.com/?q=Dnipro" target="_blank" rel="noopener" data-i="map">Відкрити в Google Maps</a>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span data-i="foot">© Клуб традиційної стрільби з лука «Ясень», Дніпро</span><span data-i="foot2">Назва, ціни й адреса умовні: це концепт для обговорення</span></div></footer>
+<div class="demo">DEMO · ERIKWORKK</div>
+
+<script>
+const T={en:{brand:"Yasen",n1:"About",n2:"Schedule & prices",n3:"Gallery",n4:"Contacts",hcap:"Traditional archery club · Dnipro",h1:"Forest silence, <em>a drawn string</em> and a clean shot",lead:"We teach shooting traditional bows with no sights or stabilisers. Your first session is with an instructor, and the club lends you a bow and arrows.",cta1:"Book on Telegram",cta2:"Call us",hint:"Click the target to shoot",score:"points for a round of 6 arrows",reset:"Collect arrows",acap:"About the club",ah:"Archery the old way, coaching the modern way",a1:"We shoot wooden and horn bows on an open range by the forest and in an indoor hall in winter. The instructor sets your technique from day one so you never have to unlearn.",a2:"Some members hold a bow for the first time, others train for historical archery tournaments. Kids from 9 years old train in separate groups.",f1:"founded",f2:"bows in the club",f3:"years, kids groups",photo:"Your training photo goes here",scap:"Schedule & prices",sh:"Pick a time that suits you",sp:"Groups of up to 8 so the instructor sees everyone. Orange slots are kids groups.",p1h:"First session",p1t:"90 minutes with an instructor, club bow and arrows, safety briefing.",pb:"Book",p2h:"8-session pass",pm:"UAH / month",p2t:"Twice a week in a group, club gear, club tournaments included.",pb2:"Choose the pass",p3h:"Private",p3t:"One-to-one with the instructor: technique, bow fitting, tournament prep.",gcap:"Gallery",gh:"What it looks like",gp:"Photos from club training and tournaments. The final version gets your photos with a full-screen viewer.",g1:"Range by the forest",g2:"“Autumn Ash” tournament",g3:"Club bows",g4:"Kids group",ccap:"Contacts",ch:"Come for a trial session",cp:"Message us on Telegram with a day that suits you and we'll reserve a spot and a bow.",c1:"Address",c3:"Phone",addr:"Dnipro, 12 Lisova St (sample address)",map:"Open in Google Maps",foot:"© Yasen traditional archery club, Dnipro",foot2:"Name, prices and address are placeholders: this is a concept for discussion"}};
+const D={uk:["Пн","Вт","Ср","Чт","Пт","Сб","Нд"],en:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]};
+const S=[[],[["18:00","Дорослі","Adults"]],[["16:30","Діти 9–14","Kids 9–14",1]],[["18:00","Дорослі","Adults"]],[["19:00","Турнірна група","Tournament group"]],[["10:00","Діти 9–14","Kids 9–14",1],["12:00","Пробне заняття","Trial session"]],[["11:00","Польова стрільба","Field shooting"]]];
+const UK={};document.querySelectorAll('[data-i]').forEach(e=>UK[e.dataset.i]=e.innerHTML);
+let lang='uk';
+function days(){document.getElementById('days').innerHTML=S.map((s,i)=>`<div class="day"><h4>${D[lang][i]}</h4>${s.length?s.map(x=>`<span class="slot ${x[3]?'kid':''}"><b>${x[0]}</b>${lang=='uk'?x[1]:x[2]}</span>`).join(''):`<span style="opacity:.45;font-size:13px">${lang=='uk'?'вихідний':'day off'}</span>`}</div>`).join('')}
+function setLang(l){lang=l;document.documentElement.lang=l;document.querySelectorAll('[data-i]').forEach(e=>{const v=l=='uk'?UK[e.dataset.i]:T.en[e.dataset.i];if(v!=null)e.innerHTML=v});document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l==l));days();}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+document.querySelectorAll('[data-tg]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+days();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4*60)+'ms';io.observe(el)});
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<900?1.5:2));
+R.outputColorSpace=THREE.SRGBColorSpace;R.shadowMap.enabled=true;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x1c2a21,9,22);
+const cam=new THREE.PerspectiveCamera(36,1,.1,60);cam.position.set(0,0.3,8.5);
+scene.add(new THREE.HemisphereLight(0xf2e6c8,0x1a2a1c,1.1));
+const sun=new THREE.DirectionalLight(0xffe2b0,2.2);sun.position.set(-4,6,6);sun.castShadow=true;scene.add(sun);
+// target face texture
+function face(){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');
+const cols=['#f2ede0','#f2ede0','#2a2a28','#2a2a28','#3a7ab8','#3a7ab8','#c8432f','#c8432f','#e9c23a','#e9c23a'];
+for(let i=0;i<10;i++){const r=500*(1-i/10);g.beginPath();g.arc(512,512,r,0,7);g.fillStyle=cols[i];g.fill();g.lineWidth=2;g.strokeStyle=i>=2&&i<4?'#777':'#222';g.stroke();}
+g.beginPath();g.arc(512,512,8,0,7);g.strokeStyle='#222';g.stroke();
+const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+function straw(){const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');g.fillStyle='#b8954e';g.fillRect(0,0,512,64);
+for(let i=0;i<900;i++){g.strokeStyle=`hsla(${38+Math.random()*10},45%,${30+Math.random()*35}%,.7)`;g.beginPath();const x=Math.random()*512,y=Math.random()*64;g.moveTo(x,y);g.lineTo(x+4,y+10+Math.random()*12);g.stroke();}
+const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.repeat.set(4,1);t.colorSpace=THREE.SRGBColorSpace;return t}
+const rig=new THREE.Group();scene.add(rig);
+const RAD=1.6;
+const boss=new THREE.Mesh(new THREE.CylinderGeometry(RAD+.12,RAD+.12,.55,64,1,true),new THREE.MeshStandardMaterial({map:straw(),roughness:1}));
+boss.rotation.x=Math.PI/2;boss.castShadow=true;rig.add(boss);
+const faceM=new THREE.Mesh(new THREE.CircleGeometry(RAD,96),new THREE.MeshStandardMaterial({map:face(),roughness:.85}));faceM.position.z=.276;rig.add(faceM);
+const back=new THREE.Mesh(new THREE.CircleGeometry(RAD+.12,64),new THREE.MeshStandardMaterial({color:0x6b5430}));back.position.z=-.276;back.rotation.y=Math.PI;rig.add(back);
+const rimF=new THREE.Mesh(new THREE.RingGeometry(RAD,RAD+.12,96),new THREE.MeshStandardMaterial({map:straw(),roughness:1}));rimF.position.z=.276;rig.add(rimF);
+// stand (tripod legs)
+const wood=new THREE.MeshStandardMaterial({color:0x5a3e22,roughness:.9});
+[[-1.1,-.6],[1.1,-.6],[0,-.9]].forEach(([x,z],i)=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,4.2,8),wood);l.position.set(x*.8,-2.2,z*.5-.4);l.rotation.z=x*-.12;l.rotation.x=i==2?-.35:.12;l.castShadow=true;scene.add(l)});
+const ground=new THREE.Mesh(new THREE.CircleGeometry(14,48),new THREE.MeshStandardMaterial({color:0x2b3a26,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-4.1;ground.receiveShadow=true;scene.add(ground);
+// trees silhouettes
+const trunkM=new THREE.MeshStandardMaterial({color:0x1d2a20,roughness:1});
+for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2,r=6+Math.random()*8;const x=Math.cos(a)*r,z=-Math.abs(Math.sin(a)*r)-3;const h=8+Math.random()*6;
+const t=new THREE.Mesh(new THREE.CylinderGeometry(.12+Math.random()*.15,.25,h,7),trunkM);t.position.set(x,-4.1+h/2,z);scene.add(t);}
+// dust motes
+const pg=new THREE.BufferGeometry();const pp=new Float32Array(240*3);for(let i=0;i<pp.length;i++)pp[i]=(Math.random()-.5)*[14,8,10][i%3];pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const motes=new THREE.Points(pg,new THREE.PointsMaterial({color:0xf3d98f,size:.035,transparent:true,opacity:.7}));scene.add(motes);
+// arrow
+function makeArrow(){const g=new THREE.Group();
+const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,2.4,8),new THREE.MeshStandardMaterial({color:0xc9a26a,roughness:.7}));shaft.rotation.x=Math.PI/2;shaft.position.z=1.2;g.add(shaft);
+const fm=new THREE.MeshStandardMaterial({color:0xa83a26,side:THREE.DoubleSide,roughness:.9});
+for(let k=0;k<3;k++){const p=new THREE.Group();p.rotation.z=k*Math.PI*2/3;const f=new THREE.Mesh(new THREE.PlaneGeometry(.11,.42),fm);f.rotation.x=Math.PI/2;f.position.set(.065,0,2.1);p.add(f);g.add(p);}
+const nock=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.07,8),new THREE.MeshStandardMaterial({color:0xeee3c8}));nock.rotation.x=Math.PI/2;nock.position.z=2.42;g.add(nock);
+g.traverse(o=>o.castShadow=true);return g}
+const arrows=[];let flying=[];let total=0;const MAX=6;
+const sc=document.getElementById('sc'),rs=document.getElementById('rs');
+function resize(){const r=cv.getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.position.z=cam.aspect<1?11:8.5;cam.updateProjectionMatrix();rig.position.x=cam.aspect<1?0:-.2}
+addEventListener('resize',resize);resize();
+const mouse=new THREE.Vector2(),aim=new THREE.Vector2(),ray=new THREE.Raycaster();
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)});
+addEventListener('pointermove',e=>{if(e.target!==cv){aim.set((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1)}});
+cv.addEventListener('pointerleave',()=>mouse.set(0,0));
+let shake=0;
+cv.addEventListener('click',e=>{if(arrows.length>=MAX)return;const r=cv.getBoundingClientRect();const m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ray.setFromCamera(m,cam);const hit=ray.intersectObject(faceM)[0];
+// slight human spread
+let local;if(hit){local=faceM.worldToLocal(hit.point.clone());}else{local=new THREE.Vector3((Math.random()-.5)*2.6,(Math.random()-.5)*2.6,0)}
+local.x+=(Math.random()-.5)*.12;local.y+=(Math.random()-.5)*.12;
+const d=Math.hypot(local.x,local.y);const pts=d>RAD?0:Math.max(1,10-Math.floor(d/(RAD/10)));
+const a=makeArrow();rig.add(a);const dest=new THREE.Vector3(local.x,local.y,.276-0.18);
+const tilt=new THREE.Euler((Math.random()-.5)*.12,(Math.random()-.5)*.12,0);
+a.userData={t:0,from:new THREE.Vector3(local.x*.3+.8,local.y*.3-1.2,9),dest,pts,tilt,hitFace:d<=RAD};
+a.position.copy(a.userData.from);flying.push(a);arrows.push(a);});
+rs.onclick=()=>{arrows.forEach(a=>rig.remove(a));arrows.length=0;flying=[];total=0;sc.textContent='0';rs.classList.remove('on')};
+function score(p){total+=p;sc.textContent=total;sc.classList.add('bump');setTimeout(()=>sc.classList.remove('bump'),220);if(arrows.length>=MAX)rs.classList.add('on')}
+const clock=new THREE.Clock();let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(){requestAnimationFrame(loop);if(!vis)return;const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+const tx=mouse.x*.35,ty=mouse.y*.25;rig.rotation.y+=(tx-rig.rotation.y)*.06;rig.rotation.x+=(-ty-rig.rotation.x)*.06;
+if(!rm){rig.position.y=Math.sin(t*.8)*.04;motes.rotation.y=t*.02;}
+if(shake>0){shake-=dt*4;rig.rotation.z=Math.sin(t*60)*.01*shake}else rig.rotation.z=0;
+flying=flying.filter(a=>{const u=a.userData;u.t+=dt/.38;const k=Math.min(u.t,1);
+a.position.lerpVectors(u.from,u.dest,k);a.position.y+=Math.sin(k*Math.PI)*.35;
+a.rotation.set(u.tilt.x-(1-k)*.25,u.tilt.y,0);
+if(k>=1){shake=1;score(u.pts);return false}return true});
+R.render(scene,cam)}
+loop();
+</script>
+</body>
+</html>
