@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Оптимізація userscript: вимір до і після</title><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet"><style>:root{--ink:#1c2430;--mut:#566274;--bg:#eef1f4;--card:#fff;--line:#d3dae2;--th:#e4e9ee;--ac:#14508c}
+*{box-sizing:border-box;margin:0}body{font:16px/1.55 "Golos Text",sans-serif;color:var(--ink);background:var(--bg);min-height:100dvh}
+main{max-width:1080px;margin:0 auto;padding:44px 24px 40px}h1{font:600 clamp(26px,3.4vw,42px)/1.15 "Golos Text",sans-serif;letter-spacing:-.02em;max-width:22ch;text-wrap:balance}
+.lead{color:var(--mut);margin:14px 0 28px;max-width:60ch}h2{font-size:17px;font-weight:600;margin-bottom:8px}
+button{font:600 15px "Golos Text",sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer;transition:transform .15s}button:active{transform:scale(.97)}button.g{background:none;color:var(--ac)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;background:var(--card)}td,th{border:1px solid var(--line);padding:9px 12px;text-align:left;font-size:15px}th{font-weight:600;font-size:14px;background:var(--th)}.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.sc{overflow-x:auto}
+footer{margin-top:32px;color:var(--mut);font-size:13.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){main{padding:28px 16px 32px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:560px){td,th{padding:8px 7px;font-size:13.5px}th.r{white-space:normal}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px}pre{font:13.5px/1.6 "JetBrains Mono",monospace;background:#1c2430;color:#e3e9f0;padding:18px;border-radius:12px;overflow-x:auto}td b{font-size:19px}#st{color:var(--mut);font-size:15px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}</style></head><body><main><h1>Той самий скрипт, але без зайвої роботи</h1><p class="lead">Тест у вашому браузері: на сторінці 3000 карток, ще 300 підвантажуються частинами. Обидва варіанти позначають кожну картку. Рахуємо, скільки перевірок вони роблять і скільки часу на це йде.</p>
+<div class="row"><button id="go">Запустити вимір</button><span id="st" role="status">Триває близько 7 секунд</span></div>
+<div class="sc" style="margin-top:20px"><table><thead><tr><th>Показник</th><th class="r">Було: set&shy;Interval</th><th class="r">Стало: Mutation&shy;Observer</th></tr></thead><tbody>
+<tr><td>Перевірено карток</td><td class="r" id="a0">–</td><td class="r" id="b0">–</td></tr><tr><td>Час роботи скрипта, мс</td><td class="r" id="a1">–</td><td class="r" id="b1">–</td></tr><tr><td>Повторних спрацювань</td><td class="r" id="a2">–</td><td class="r" id="b2">–</td></tr></tbody></table></div>
+<div class="two"><section><h2>Було: щоразу вся сторінка</h2><pre>setInterval(() =&gt; {
+  document
+    .querySelectorAll('.card')
+    .forEach(mark);
+}, 250);</pre></section><section><h2>Стало: лише нові картки</h2><pre>const seen = new WeakSet();
+const run = el =&gt; {
+  if (seen.has(el)) return;
+  seen.add(el); mark(el);
+};
+root.querySelectorAll('.card').forEach(run);
+new MutationObserver(list =&gt; {
+  for (const m of list)
+    for (const n of m.addedNodes)
+      if (n.matches?.('.card')) run(n);
+}).observe(root, { childList: true });</pre></section></div>
+<div id="lab" hidden></div><footer><span>Умовний приклад, а не ваш код: причини гальмування у вашому скрипті покаже профілювання.</span><span>DEMO · ERIKWORKK</span></footer></main><script>const $=i=>document.getElementById(i),lab=$('lab'),wait=t=>new Promise(r=>setTimeout(r,t));
+const card=i=>{const d=document.createElement('div');d.className='card';d.textContent='Картка '+i;return d};
+async function test(kind){lab.replaceChildren(...Array.from({length:3000},(_,i)=>card(i)));const c={n:0,t:0,rep:0},hit=new WeakSet();
+const mark=el=>{c.n++;if(hit.has(el))c.rep++;hit.add(el);el.dataset.ok=/\d+/.exec(el.textContent)[0]};const timed=f=>{const s=performance.now();f();c.t+=performance.now()-s};let stop;
+if(kind=='old'){const id=setInterval(()=>timed(()=>document.querySelectorAll('.card').forEach(mark)),250);stop=()=>clearInterval(id)}
+else{const seen=new WeakSet(),run=el=>{if(seen.has(el))return;seen.add(el);mark(el)};timed(()=>lab.querySelectorAll('.card').forEach(run));const o=new MutationObserver(l=>timed(()=>{for(const m of l)for(const n of m.addedNodes)if(n.matches?.('.card'))run(n)}));o.observe(lab,{childList:true});stop=()=>o.disconnect()}
+for(let k=0;k<6;k++){await wait(500);lab.append(...Array.from({length:50},(_,i)=>card(3000+k*50+i)))}await wait(300);stop();return c}
+const put=(p,c)=>{[c.n.toLocaleString('uk-UA'),c.t.toFixed(1),c.rep.toLocaleString('uk-UA')].forEach((v,i)=>$(p+i).innerHTML='<b>'+v+'</b>')};
+$('go').onclick=async()=>{$('go').disabled=true;$('st').textContent='Вимірюю старий варіант…';put('a',await test('old'));$('st').textContent='Вимірюю новий варіант…';put('b',await test('new'));lab.replaceChildren();$('st').textContent='Готово. Можна повторити.';$('go').disabled=false};</script></body></html>
