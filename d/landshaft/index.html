@@ -10,10 +10,12 @@
 h1{font:500 clamp(22px,2.4vw,31px)/1.25 Unbounded,sans-serif;letter-spacing:-.02em;text-wrap:balance}
 .lead{color:var(--mut);margin-top:14px;max-width:56ch}
 .phone{grid-row:1/4;background:#cfdcc0;border:1px solid #b9c7aa;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;height:min(760px,calc(100dvh - 80px));min-height:560px}
-.top{background:var(--moss);color:#fff;padding:13px 18px;display:flex;gap:12px;align-items:center}
+.top{background:var(--moss2);color:#fff;padding:13px 18px;display:flex;gap:12px;align-items:center}
 .av{width:40px;height:40px;border-radius:50%;background:#dfe8cf;display:grid;place-items:center;flex:none}
 .top b{display:block;font-weight:600;line-height:1.25}.top small{color:#d3e3d0;font-size:13px}
 .top button{margin-left:auto;background:none;border:1px solid #7fa287;color:#fff;border-radius:10px;font:500 14px "Golos Text",sans-serif;min-height:44px;padding:0 12px;cursor:pointer}
+.cn{display:grid;grid-template-columns:repeat(3,1fr);background:var(--moss2);padding:0 10px 8px;gap:6px}
+.cn button{background:none;border:0;border-radius:10px;color:#d3e3d0;font:500 15px "Golos Text",sans-serif;min-height:44px;cursor:pointer}.cn button[aria-pressed=true]{background:#dfe8cf;color:var(--moss2)}
 #log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
 .m{max-width:84%;padding:9px 13px;border-radius:16px;background:#fff;font-size:15px;line-height:1.45;white-space:pre-line;animation:in .28s var(--ease)}
 .m.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:5px}.m.bot{align-self:flex-start;border-bottom-left-radius:5px}
@@ -31,25 +33,26 @@ table{border-collapse:collapse;width:100%;background:var(--card)}td,th{border:1p
 .p td:last-child{width:170px;white-space:nowrap}.p input{width:76px;min-height:44px;font:600 16px "Golos Text",sans-serif;color:var(--ink);border:1px solid #a9b69e;border-radius:8px;padding:0 8px;background:#fff}
 .lead2{border-left:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;white-space:pre-line;font-size:15px;min-height:96px;color:var(--mut)}
 .lead2.on{color:var(--ink);border-color:var(--moss)}
-.sc{overflow-x:auto;margin-top:14px}.sc table{min-width:620px}.sc td{height:40px;white-space:nowrap;font-size:14px}
+.sc{overflow-x:auto;margin-top:14px}.sc table{min-width:740px}.sc td{height:40px;white-space:nowrap;font-size:14px}
 footer{grid-column:1/-1;color:var(--mut);font-size:13.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:960px){.w{grid-template-columns:minmax(0,1fr);padding:24px 16px 40px;gap:26px}.phone{grid-row:auto;height:600px;order:1}.hd{order:0}.s1{order:2}.s2{order:3}footer{order:4}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main class="w">
-<section class="phone" aria-label="Чат с ботом"><div class="top"><span class="av"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2f5d3f" stroke-width="1.8" stroke-linecap="round"><path d="M12 21V11M12 14c-5 0-7-3-7-7 4 0 7 2 7 7ZM12 11c0-4 2-7 7-7 0 5-3 7-7 7Z"/></svg></span><span><b>Помощник по участку</b><small>бот, отвечает сразу</small></span><button id="re" type="button">Сначала</button></div>
+<section class="phone" aria-label="Чат с ботом"><div class="top"><span class="av"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2f5d3f" stroke-width="1.8" stroke-linecap="round"><path d="M12 21V11M12 14c-5 0-7-3-7-7 4 0 7 2 7 7ZM12 11c0-4 2-7 7-7 0 5-3 7-7 7Z"/></svg></span><span><b>Помощник по участку</b><small id="cs">Instagram Direct, отвечает сразу</small></span><button id="re" type="button">Сначала</button></div>
+<div class="cn" role="group" aria-label="Канал"><button type="button" data-c="Instagram Direct" aria-pressed="true">Instagram</button><button type="button" data-c="Facebook Messenger" aria-pressed="false">Facebook</button><button type="button" data-c="Telegram" aria-pressed="false">Telegram</button></div>
 <div id="log" aria-live="polite"></div><div id="ch"></div>
 <form id="f"><input id="q" aria-label="Сообщение" placeholder="Или напишите своими словами" autocomplete="off"><button>Отправить</button></form></section>
-<header class="hd"><h1>Бот считает по вашему прайсу, а не придумывает цену</h1><p class="lead">Пройдите диалог как клиент: выберите услугу, назовите площадь, запишитесь на замер. Рядом с чатом видно, что получите вы.</p></header>
+<header class="hd"><h1>Бот считает по вашему прайсу, а не придумывает цену</h1><p class="lead">Клиент пишет в Instagram или Facebook, бот уточняет задачу и записывает на замер. Пройдите диалог сами: рядом с чатом видно, какая заявка придёт вам.</p></header>
 <section class="s1"><h2>Прайс, который видит бот</h2><p class="n">Поменяйте цифру и спросите цену ещё раз: ответ изменится. Цены здесь тестовые.</p>
 <table class="p"><tbody id="pr"></tbody></table></section>
 <section class="s2"><h2>Заявка вам в Telegram и в Google Sheets</h2><p class="n">Приходит, когда клиент оставил контакт.</p><div class="lead2" id="ld">Пока пусто. Дойдите в чате до записи на замер.</div>
-<div class="sc"><table><thead><tr><th>Услуга</th><th>Площадь</th><th>Расчёт</th><th>Замер</th><th>Контакт</th><th>Статус</th></tr></thead><tbody><tr id="row"><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div></section>
+<div class="sc"><table><thead><tr><th>Канал</th><th>Услуга</th><th>Площадь</th><th>Расчёт</th><th>Замер</th><th>Контакт</th><th>Статус</th></tr></thead><tbody><tr id="row"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div></section>
 <footer><span>Сценарий-макет: данные тестовые, никуда не отправляются. В рабочем боте свободную речь разбирает ИИ.</span><span>DEMO · ERIKWORKK</span></footer>
 </main><script>
 const P=[['roll','Газон рулонный',260],['seed','Газон посевной',120],['water','Автополив',190],['plan','Проект участка',45]].map(([k,n,v])=>({k,n,v}));
 const $=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ');
 $('pr').innerHTML=P.map(p=>`<tr><td><label for="i_${p.k}">${p.n}</label></td><td><input id="i_${p.k}" type="number" min="1" value="${p.v}"> грн/м²</td></tr>`).join('');
-let S,run=0;
+let S,run=0,C="Instagram Direct";
 const add=(t,c)=>{const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('log').append(d);$('log').scrollTop=1e6;return d};
 const chips=a=>{$('ch').innerHTML='';a.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>say(t);$('ch').append(b)});$('log').scrollTop=1e6};
 async function bot(t,c=[]){const r=run;chips([]);const d=add('печатает…','bot t');await new Promise(x=>setTimeout(x,650));if(r!==run)return;d.remove();add(t,'bot');chips(c)}
@@ -73,7 +76,7 @@ if(S.st=='svc'||S.st=='offer'||S.st=='end'){const n=/\d/.test(t)?area(t):0;
 if(/газон|трав/.test(l)){S={st:'kind',a:n};return bot('Газон рулонный или посевной? Рулонный готов сразу, посевной дешевле, но растёт около двух месяцев.',['Рулонный','Посевной'])}
 if(/полив/.test(l)){S={k:'water',a:n};return n?price():ask()}if(/проект|дизайн|план/.test(l)){S={k:'plan',a:n};return n?price():ask()}}
 S.note=t;return bot('На это в базе нет точного ответа, поэтому выдумывать не буду. Передал вопрос специалисту, он ответит здесь же. А пока можем продолжить:',again())}
-function lead(){const L=$('ld');L.className='lead2 on';L.textContent=`Новая заявка, тёплая\n${S.n}, ${fmt(S.a)} м², ориентир ${fmt(S.sum)} грн\nЗамер: ${S.day}\nКонтакт: +380 00 000 00 00 (тест)`+(S.note?`\nВопрос клиента: «${S.note}»`:'');
-[S.n,fmt(S.a)+' м²',fmt(S.sum)+' грн',S.day,'+380 00 000 00 00','Новая'].forEach((v,i)=>$('row').children[i].textContent=v)}
-$('f').onsubmit=e=>{e.preventDefault();if($('log').querySelector('.t'))return;say($('q').value);$('q').value=''};$('re').onclick=start;start();
+function lead(){const L=$('ld');L.className='lead2 on';L.textContent=`Новая заявка, тёплая\nКанал: ${C}\n${S.n}, ${fmt(S.a)} м², ориентир ${fmt(S.sum)} грн\nЗамер: ${S.day}\nКонтакт: +380 00 000 00 00 (тест)`+(S.note?`\nВопрос клиента: «${S.note}»`:'');
+[C,S.n,fmt(S.a)+' м²',fmt(S.sum)+' грн',S.day,'+380 00 000 00 00','Новая'].forEach((v,i)=>$('row').children[i].textContent=v)}
+$('f').onsubmit=e=>{e.preventDefault();if($('log').querySelector('.t'))return;say($('q').value);$('q').value=''};$('re').onclick=start;document.querySelectorAll('.cn button').forEach(b=>b.onclick=()=>{C=b.dataset.c;$('cs').textContent=C+', отвечает сразу';document.querySelectorAll('.cn button').forEach(x=>x.setAttribute('aria-pressed',x===b));start()});start();
 </script></body></html>
