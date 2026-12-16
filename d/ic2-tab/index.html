@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Вкладка з довідником · demo</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>:root{--g:#2e7d3c;--ink:#1f2a24;--mut:#55625b;--line:#d5dbd6}*{box-sizing:border-box;margin:0}body{font:400 16px/1.55 'IBM Plex Sans',sans-serif;color:var(--ink)}a{color:var(--g)}.w{max-width:1120px;margin:0 auto;padding:40px 24px 64px}header{display:flex;justify-content:space-between;gap:20px;align-items:start;margin-bottom:28px}h1{font-size:clamp(25px,3.4vw,39px);line-height:1.12;letter-spacing:-.02em}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}:focus-visible{outline:3px solid #e0a100;outline-offset:2px}.lang{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}.lang button{min-width:46px;min-height:44px;font-weight:600}.lang [aria-pressed=true]{background:var(--ink);color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{min-height:46px;padding:0 18px;background:#edf0ed;border-radius:6px 6px 0 0;font-weight:500;transition:background .2s}.tabs [aria-selected=true]{background:var(--g);color:#fff}#t5:not([aria-selected=true]){animation:pl 1.6s ease-in-out 5}@keyframes pl{50%{background:#bfe3c5}}@media(hover:hover){.tabs button:not([aria-selected=true]):hover{background:#dbe3dc}}
+.box{border-top:3px solid var(--g);padding:24px 0}.box p{max-width:65ch;color:var(--mut)}iframe{display:block;width:100%;border:0;height:200px;transition:height .25s cubic-bezier(.16,1,.3,1)}
+.m{margin-top:8px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;color:var(--mut)}.m b{color:var(--ink)}
+.how{background:#1f2a24;color:#e7eee9}.how .w{display:grid;grid-template-columns:1fr 1.5fr;gap:48px;align-items:start}.how>.w>*{min-width:0}.how h2{font-size:28px;line-height:1.15;margin-bottom:12px}.how p{color:#b9c8be}pre{font:14px/1.6 'IBM Plex Mono',monospace;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}footer{font-size:14px;color:var(--mut);padding:16px 24px;text-align:right}
+@media(max-width:760px){.w{padding:24px 16px 40px}.tabs button{padding:0 12px;flex:1 1 auto}.how .w{grid-template-columns:1fr;gap:20px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><div class="w"><header><h1 id="h"></h1><div class="lang" role="group" aria-label="Мова"><button data-l="uk">УКР</button><button data-l="ru">РУС</button></div></header>
+<div class="tabs" role="tablist" id="tabs"></div><div class="box" role="tabpanel"><p id="txt"></p><iframe id="fr" title="Довідник iC2-Micro" src="dovidnyk.html" hidden></iframe></div><div class="m" id="m" aria-live="polite"></div></div>
+<section class="how"><div class="w"><div><h2>Чому не буде подвійної прокрутки</h2><p>Довідник лежить на тому ж домені, тому сторінка товару бачить його справжню висоту й підлаштовується при кожному переході.</p></div><pre>// вкладка лише для одного товару
+if (product.slug === 'ic2-micro-peretvoriuvach-chastoty') {
+  addTab({ after: 'modyfikatsii', title: t.modifier,
+           src: '/ic2-micro/index.html' });
+}
+
+// висота iframe = висота сторінки всередині
+frame.addEventListener('load', () => {
+  const doc = frame.contentDocument;
+  const fit = () =>
+    frame.style.height = doc.body.offsetHeight + 'px';
+  new ResizeObserver(fit).observe(doc.body);
+  fit();
+});</pre></div></section><footer>Умовна сторінка товару. DEMO · ERIKWORKK</footer>
+<script>
+const L={uk:{h:'Перетворювач частоти iC2-Micro',t:['Опис','Документація','Зображення','Відео','Модифікації','Модифікатор налаштування'],x:'Звичайна вкладка товару, її вміст не змінюється. Відкрийте останню.',m:'Висота вкладки зараз'},ru:{h:'Преобразователь частоты iC2-Micro',t:['Описание','Документация','Изображения','Видео','Модификации','Модификатор настройки'],x:'Обычная вкладка товара, её содержимое не меняется. Откройте последнюю.',m:'Высота вкладки сейчас'}};
+let l='uk',c=location.hash=='#modyfikator'?5:0;const $=i=>document.getElementById(i),f=$('fr');
+function fit(){try{const b=f.contentDocument.body;if(c==5&&b){f.style.height=b.offsetHeight+'px';$('m').innerHTML=L[l].m+' <b>'+b.offsetHeight+' px</b>'}}catch(e){f.style.height='900px'}}
+f.addEventListener('load',()=>{try{new ResizeObserver(fit).observe(f.contentDocument.body)}catch(e){}fit()});
+function draw(foc){document.documentElement.lang=l;$('h').textContent=L[l].h;$('tabs').innerHTML=L[l].t.map((t,i)=>`<button role="tab" id="t${i}" data-i="${i}" aria-selected="${i==c}" tabindex="${i==c?0:-1}">${t}</button>`).join('');document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==l));f.hidden=c!=5;$('txt').hidden=c==5;$('txt').textContent=L[l].x;$('m').innerHTML='';fit();if(foc)$('t'+c).focus()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){c=+b.dataset.i;draw(1)}};$('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:5}[e.key];if(d){c=(c+d)%6;draw(1)}};
+document.querySelector('.lang').onclick=e=>{if(e.target.dataset.l){l=e.target.dataset.l;draw()}};draw();
+</script></body></html>
