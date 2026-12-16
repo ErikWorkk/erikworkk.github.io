@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Воронка «KI»: от комментария до вебинара</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2h12v12H8' fill='none' stroke='%23c9351c' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#e3e9ea;--sheet:#f6f9f9;--ink:#14272e;--mid:#4a616a;--line:#b4c3c7;--red:#c9351c;--wash:#d3dee0;--ok:#1d6a4e;
+--out:cubic-bezier(.16,1,.3,1);--io:cubic-bezier(.65,0,.35,1)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.5 "Sofia Sans",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 40px 72px}
+header{display:grid;grid-template-columns:1fr 420px;gap:40px;align-items:end;margin-bottom:24px}
+h1{font-size:clamp(36px,4.4vw,60px)}
+header p{color:var(--mid)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:40px;align-items:start}
+.plan svg{display:block;width:100%;height:auto;overflow:visible}
+.room{fill:var(--sheet);opacity:0;transition:opacity .4s}
+.room.seen{opacity:.65}.room.now{opacity:1}
+.hit{fill:transparent;cursor:pointer}
+.hit:focus-visible{outline:none;stroke:var(--red);stroke-width:3}
+.wall{stroke:var(--ink);stroke-width:8;fill:none;stroke-linecap:square}
+.door{stroke:var(--ink);stroke-width:3;transition:transform .5s var(--io)}
+.arc{stroke:var(--mid);stroke-width:1;fill:none;stroke-dasharray:3 3}
+.rn{font:800 23px "Sofia Sans Condensed",sans-serif;fill:var(--ink);pointer-events:none}
+.rs{font:400 14.5px "Sofia Sans",sans-serif;fill:var(--mid);pointer-events:none}
+.now-t{fill:var(--red)}
+.trail{stroke:var(--red);stroke-width:2.5;fill:none;stroke-dasharray:7 6}
+.side{font:600 14px "Sofia Sans",sans-serif;fill:var(--mid)}
+.panel{background:var(--sheet);min-height:560px;display:flex;flex-direction:column;border-top:6px solid var(--ink)}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:14px 20px;border-bottom:1px solid var(--line)}
+.ph b{font:800 21px "Sofia Sans Condensed",sans-serif}
+.ph span{color:var(--mid);font-size:15px;text-align:right}
+.pb{padding:20px;flex:1;display:flex;flex-direction:column;gap:14px}
+.pb>*{animation:in .35s var(--out) both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.note{border-top:1px solid var(--line);padding:14px 20px;color:var(--mid);font-size:15.5px;line-height:1.42}
+.note b{color:var(--ink)}
+.reel{background:var(--ink);color:#e9f0f1;height:210px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:16px}
+.reel svg{position:absolute;inset:0;width:100%;height:100%}
+.reel path{stroke:#7fa0aa;stroke-width:2;fill:none;stroke-dasharray:900;animation:draw 5s var(--io) both}
+@keyframes draw{from{stroke-dashoffset:900}}
+.reel strong{position:relative;font:800 25px/1.08 "Sofia Sans Condensed",sans-serif}
+.row{display:flex;gap:8px}
+input[type=text],input[type=email]{width:100%;min-height:46px;padding:0 12px;background:#fff;border:1.5px solid var(--line);border-radius:4px}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{font-size:15px;font-weight:600;display:grid;gap:4px}
+.bt{min-height:46px;padding:10px 18px;border:0;border-radius:4px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,background .15s}
+.bt.r{background:var(--red)}
+.bt.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bt:active{transform:scale(.97)}
+@media(hover:hover){.bt:hover{background:#274650}.bt.r:hover{background:#a82a14}.bt.g:hover{background:var(--wash)}}
+.quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:15px;color:var(--mid)}
+.quick button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);background:none;border-radius:4px;cursor:pointer;color:var(--ink);font-weight:600}
+.msg{max-width:88%;padding:11px 14px;border-radius:14px 14px 14px 3px;background:var(--wash)}
+.msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-radius:14px 14px 3px 14px}
+.msg .bt{margin-top:10px;width:100%}
+.chk{display:grid;grid-template-columns:22px 1fr;gap:10px;font-weight:400;font-size:14.5px;line-height:1.4}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.err{color:var(--red);font-weight:600;font-size:15px}
+.url{font:400 13.5px/1.4 ui-monospace,Menlo,monospace;color:var(--mid);overflow-wrap:anywhere;background:var(--wash);padding:7px 10px}
+.lh{font-size:29px}
+.mail{border-bottom:1px solid var(--line)}
+.mail summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:74px 1fr;gap:10px;padding:11px 0;min-height:46px;align-items:center}
+.mail summary::-webkit-details-marker{display:none}
+.mail summary span{color:var(--red);font-weight:700;font-size:15px}
+.mail summary b{font-weight:600;line-height:1.3}
+.mail div{padding:0 0 14px;white-space:pre-line;font-size:16px}
+.mails{display:block}
+.low{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:72px}
+.low h2{font-size:34px;margin-bottom:16px}
+.low dl{border-top:3px solid var(--ink)}
+.low dt{font-weight:700;padding-top:14px}
+.low dd{color:var(--mid);padding-bottom:14px;border-bottom:1px solid var(--line);max-width:62ch}
+footer{margin-top:40px;color:var(--mid);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:980px){
+.wrap{padding:20px 16px 48px}
+header,.stage,.low{grid-template-columns:minmax(0,1fr);gap:16px}
+.low{gap:40px;margin-top:48px}
+.panel{min-height:0}
+.rn{font-size:29px}.rs,.side{display:none}
+.reel{height:178px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Подписчик пишет «KI» и&nbsp;проходит шесть комнат до&nbsp;вебинара</h1>
+<p>Пройдите этот путь за него: отправьте комментарий под Reel. Тексты черновые, на немецком, обращение на «Sie».</p>
+</header>
+<main class="stage">
+<div class="plan">
+<svg viewBox="0 0 640 470" role="group" aria-label="План воронки: шесть шагов">
+<g id="rooms"></g>
+<path class="wall" d="M20 76V20H500M550 20H620V440H20V126M220 20V76M220 126V180M430 20V76M430 126V316M430 366V440M20 180H430M430 240H500M550 240H620M200 180V316M200 366V440"/>
+<g id="doors"></g>
+<path id="trail" class="trail"/>
+<g id="labels"></g>
+<text class="side" x="26" y="464">Вход: Reel в Instagram</text>
+<text class="side" x="620" y="8" text-anchor="end">Вход: LinkedIn и YouTube, сразу по UTM-ссылке</text>
+<g id="man"><circle r="13" fill="#c9351c"/><circle r="5" fill="#f6f9f9"/></g>
+</svg>
+</div>
+<section class="panel" aria-live="polite">
+<div class="ph"><b id="pt"></b><span id="ps"></span></div>
+<div class="pb" id="pb"></div>
+<div class="note" id="pn"></div>
+</section>
+</main>
+<section class="low">
+<div><h2>Что проверю до запуска</h2>
+<dl>
+<dt>Ссылка уходит вторым сообщением</dt><dd>В первом сообщении после комментария Metricool разрешает только текст и кнопку. Считаем, сколько людей нажали, и правим первую фразу.</dd>
+<dt>«KI» внутри других слов</dt><dd>Ключевое слово ищется и внутри слов, поэтому «Skizze» тоже запустит бота. Первое сообщение написано так, чтобы не выглядеть странно и в этом случае.</dd>
+<dt>Каждый новый Reel</dt><dd>Одна автоматизация привязана к одному посту. В инструкции будет, как повторить её для следующего Reel.</dd>
+</dl></div>
+<div><h2>На чём это работает</h2>
+<dl>
+<dt>Metricool: комментарий и Direct</dt><dd>Компания из Мадрида, данные на серверах в ЕС, DPA подписывают по запросу. Starter 20 € и модуль Flows 10 € в месяц, без НДС.</dd>
+<dt>Brevo: форма, double opt-in, письма</dt><dd>Серверы в ЕС, AVV входит в условия использования. Тариф выберем по размеру базы.</dd>
+<dt>Ваш сайт: лендинг</dt><dd>Отдельная страница с формой Brevo. Все аккаунты оформляются на вашу компанию.</dd>
+</dl></div>
+</section>
+<footer><span>Цены и условия сервисов с их сайтов, декабрь 2026. Данные в форме никуда не отправляются.</span><span>DEMO · ERIKWORKK</span></footer>
+</div>
+<script>
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=[
+{n:'Reel',s:'комментарий «KI»',t:'Metricool',x:20,y:20,w:200,h:160,c:[120,101]},
+{n:'Direct',s:'кнопка, затем ссылка',t:'Metricool',x:220,y:20,w:210,h:160,c:[325,101]},
+{n:'Лендинг',s:'форма и согласие',t:'ваш сайт + Brevo',x:430,y:20,w:190,h:220,c:[525,101]},
+{n:'Opt-in',s:'подтверждение почты',t:'Brevo',x:430,y:240,w:190,h:200,c:[525,341]},
+{n:'Письма',s:'гайд, день 1, день 3',t:'Brevo',x:200,y:180,w:230,h:260,c:[315,341]},
+{n:'Вебинар',s:'27.01.2027',t:'Brevo',x:20,y:180,w:180,h:260,c:[110,341]}];
+// петля, угол открытия, створка
+const D=[{x:20,y:126,dx:0,dy:-50,a:82},{x:220,y:126,dx:0,dy:-50,a:82},{x:430,y:126,dx:0,dy:-50,a:82},{x:550,y:240,dx:-50,dy:0,a:-82},{x:430,y:366,dx:0,dy:-50,a:-82},{x:200,y:366,dx:0,dy:-50,a:-82}];
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
+R.forEach((r,i)=>{
+ r.bg=el('rect',{class:'room',x:r.x,y:r.y,width:r.w,height:r.h},$('#rooms'));
+ const ty=r.y+(i==3?158:i>2?44:40);
+ r.lb=el('text',{class:'rn',x:r.x+18,y:ty},$('#labels'));r.lb.textContent=r.n;
+ el('text',{class:'rs',x:r.x+18,y:ty+21},$('#labels')).textContent=r.s;
+ const h=el('rect',{class:'hit',x:r.x+6,y:r.y+6,width:r.w-12,height:r.h-12,tabindex:0,role:'button','aria-label':'Шаг '+(i+1)+': '+r.n},$('#labels'));
+ h.onclick=()=>go(i);h.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go(i)}};
+});
+el('line',{class:'door',x1:550,y1:20,x2:543,y2:69},$('#doors'));
+D.forEach(d=>{d.e=el('line',{class:'door',x1:d.x,y1:d.y,x2:d.x+d.dx,y2:d.y+d.dy},$('#doors'));d.e.style.transformOrigin=d.x+'px '+d.y+'px'});
+let cur=0,raf,pos=[-22,101];
+const way=i=>{const p=[[-22,101]];for(let k=0;k<=i;k++)p.push(R[k].c);return p};
+const man=p=>{pos=p;$('#man').setAttribute('transform',`translate(${p})`)};
+function walk(a,b){cancelAnimationFrame(raf);
+ const pts=[pos];if(b>a)for(let k=a+1;k<=b;k++)pts.push(R[k].c);else if(b<a)for(let k=a-1;k>=b;k--)pts.push(R[k].c);else pts.push(R[b].c);
+ const L=pts.slice(1).map((p,i)=>Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1])),T=L.reduce((x,y)=>x+y,0)||1,ms=calm?1:Math.min(1800,500+T*2.2),t0=performance.now();
+ (function f(t){let q=Math.max(0,Math.min(1,(t-t0)/ms));const e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;let d=e*T,i=0;while(i<L.length-1&&d>L[i])d-=L[i++];
+  const k=L[i]?d/L[i]:1;man([pts[i][0]+(pts[i+1][0]-pts[i][0])*k,pts[i][1]+(pts[i+1][1]-pts[i][1])*k]);if(q<1)raf=requestAnimationFrame(f)})(t0)}
+function go(i,quiet){const from=cur;cur=i;
+ R.forEach((r,k)=>{r.bg.setAttribute('class','room'+(k==i?' now':k<i?' seen':''));r.lb.setAttribute('class','rn'+(k==i?' now-t':''))});
+ D.forEach((d,k)=>d.e.style.transform=k<=i?`rotate(${d.a}deg)`:'');
+ $('#trail').setAttribute('d','M'+way(i).map(p=>p.join(' ')).join('L'));
+ walk(from,i);draw[i]();$('#pt').textContent=R[i].n;$('#ps').textContent=R[i].t;
+ if(!quiet&&innerWidth<981)$('.panel').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'});}
+const body=h=>$('#pb').innerHTML=h,note=h=>$('#pn').innerHTML=h;
+const esc=s=>s.replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
+let user='Julia Berger',word='KI';
+const draw=[
+()=>{body(`<div class="reel"><svg viewBox="0 0 380 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path transform="translate(150 0) scale(.62)" d="M40 130V30H200V70M200 100V130H120M90 130H40M200 30H340V150H230M200 150V130M260 30V80M260 110V150"/></svg><strong>Claude + Archicad:<br>3 Anwendungen im Büroalltag</strong></div>
+<p>Kommentieren Sie <b>KI</b> und Sie erhalten die Muster-KI-Richtlinie für Planungsbüros.</p>
+<form class="row"><input type="text" id="cm" value="KI" maxlength="40" aria-label="Kommentar"><button class="bt r">Senden</button></form>
+<div class="quick">Проверить слово: <button type="button">KI</button><button type="button">Skizze</button><button type="button">Super!</button></div><p class="err" id="er" hidden></p>`);
+ note('Бот отвечает <b>одним сообщением на комментарий</b> и не позже семи дней. Таковы правила Instagram.');
+ $('#pb').querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{$('#cm').value=b.textContent;$('#er').hidden=true});
+ $('#pb form').onsubmit=e=>{e.preventDefault();const v=$('#cm').value.trim();if(/ki/i.test(v)){word=v;go(1)}else{$('#er').hidden=false;$('#er').textContent='Слова «KI» нет, бот молчит. Комментарий остаётся вашей команде.'}}},
+()=>{const odd=!/(^|[^a-zäöüß])ki([^a-zäöüß]|$)/i.test(word);
+ body(`<div class="msg">Guten Tag! Danke für Ihren Kommentar. Wir haben eine Muster-KI-Richtlinie für Planungsbüros vorbereitet, kostenlos und direkt anpassbar. Möchten Sie sie erhalten?<button class="bt r" id="y">Ja, bitte senden</button></div><button class="bt g" id="q">Написать боту что-то другое</button>`);
+ note(odd?`Сработало на «${esc(word)}»: внутри слова есть «ki». Поэтому <b>первое сообщение нейтральное</b> и подходит любому.`:'Ссылки в первом сообщении нет: <b>Metricool её не пропустит</b>. Она придёт после нажатия на кнопку.');
+ const add=(h,m)=>{const d=document.createElement('div');d.className='msg'+(m?' me':'');d.innerHTML=h;$('#pb').append(d);return d};
+ $('#y').onclick=e=>{e.target.disabled=true;e.target.style.opacity=.5;$('#q')?.remove();add('Ja, bitte senden',1);setTimeout(()=>{add('Gern. Bitte tragen Sie hier Ihre E-Mail-Adresse ein, dann senden wir Ihnen die Richtlinie zu.<button class="bt" id="l">Zur Muster-KI-Richtlinie</button>');$('#l').onclick=()=>go(2)},calm?0:600)};
+ $('#q').onclick=()=>{$('#q').remove();add('Funktioniert das auch mit Archicad 27?',1);setTimeout(()=>{add('Danke für Ihre Frage. Jemand aus unserem Team antwortet Ihnen hier persönlich.');note('Непонятный вопрос бот <b>передаёт человеку</b> и не придумывает ответ.')},calm?0:600)}},
+()=>{body(`<div class="url">ihre-website.de/ki-richtlinie?utm_source=instagram&amp;utm_medium=dm&amp;utm_campaign=ki-reel</div><h2 class="lh">KI im Planungsbüro: klare Regeln auf zwei Seiten</h2>
+<form novalidate style="display:grid;gap:11px"><label>Name<input type="text" id="nm" value="${esc(user)}" autocomplete="off"></label><label>E-Mail<input type="email" id="ml" value="julia@example.com" autocomplete="off"></label><label>Unternehmen und Position (optional)<input type="text" autocomplete="off"></label>
+<label class="chk"><input type="checkbox" id="ok"><span>Ich möchte die Richtlinie und weitere E-Mails zu KI im Planungsbüro erhalten. Abmeldung jederzeit möglich.</span></label><p class="err" id="er" hidden></p><button class="bt r">Richtlinie anfordern</button></form>`);
+ note('UTM-метка сохраняется в контакте, и в отчёте видно, <b>откуда пришёл человек</b>: Instagram, LinkedIn или YouTube.');
+ $('#pb form').onsubmit=e=>{e.preventDefault();const er=$('#er'),n=$('#nm').value.trim(),m=$('#ml').value.trim();er.hidden=true;
+  const x=!n?'Bitte geben Sie Ihren Namen ein.':!/^\S+@\S+\.\S{2,}$/.test(m)?'Bitte prüfen Sie Ihre E-Mail-Adresse.':!$('#ok').checked?'Bitte bestätigen Sie die Einwilligung.':'';
+  if(x){er.textContent=x;er.hidden=false}else{user=n;go(3)}}},
+()=>{body(`<h3 class="lh">Bitte bestätigen Sie Ihre Anmeldung</h3><p>Guten Tag, ${esc(user)},</p><p>ein Klick fehlt noch. Danach erhalten Sie sofort die Muster-KI-Richtlinie für Planungsbüros.</p><button class="bt r" id="c">Anmeldung bestätigen</button><p style="color:var(--mid)">Sie haben sich nicht angemeldet? Dann ignorieren Sie diese E-Mail, wir schreiben Ihnen nicht weiter.</p>`);
+ note('Без этого клика человек <b>не попадает в рассылку</b>. Время подтверждения хранится в Brevo как доказательство согласия.');$('#c').onclick=()=>go(4)},
+()=>{const m=[['Sofort','Ihre Muster-KI-Richtlinie','Guten Tag, '+user+',\n\nhier ist Ihre Richtlinie als Word-Datei. Beginnen Sie mit Abschnitt 2: Welche Daten dürfen in ein KI-Werkzeug und welche nicht?'],
+ ['Tag 1','3 Anwendungen, die sofort Zeit sparen','Im Video sehen Sie drei Aufgaben aus dem Büroalltag, die Sie mit Claude und Archicad heute noch ausprobieren können.'],
+ ['Tag 3','So sieht ein kompletter KI-Workflow aus','Vom ersten Entwurf bis zur fertigen Liste: Das zweite Video zeigt den ganzen Ablauf an einem Beispiel.'],
+ ['Einladung','Webinar: Was wirklich Zeit spart','Am 27.01.2027 zeigen wir live, welche KI-Anwendungen sich im Planungsbüro lohnen und welche nicht. Die Teilnahme ist kostenlos.']];
+ body('<div class="mails">'+m.map((x,i)=>`<details class="mail" name="m"${i?'':' open'}><summary><span>${x[0]}</span><b>${x[1]}</b></summary><div>${esc(x[2])}</div></details>`).join('')+'</div><button class="bt r" id="w">Zum Webinar anmelden</button>');
+ note('В каждом письме есть ссылка отписки. Она <b>останавливает всю цепочку</b>, а не одно письмо.');$('#w').onclick=()=>go(5)},
+()=>{body(`<h3 class="lh">Sie sind angemeldet</h3><p><b>KI im Planungsbüro: was wirklich Zeit spart</b><br>27.01.2027, online und kostenlos</p><div class="mails"><details class="mail" open><summary><span>26.01.</span><b>Morgen ist es so weit</b></summary><div>Guten Tag, ${esc(user)},\n\nmorgen findet unser Webinar statt. Welche Frage sollen wir unbedingt beantworten? Antworten Sie einfach auf diese E-Mail.</div></details><details class="mail"><summary><span>27.01.</span><b>Heute live: Ihr Zugangslink</b></summary><div>In einer Stunde geht es los. Mit diesem Link sind Sie direkt dabei.</div></details></div><button class="bt g" id="z">Пройти ещё раз</button>`);
+ note('Здесь заканчивается этап 1. Опрос A/B/C/D и продажа курса <b>пристраиваются к этой комнате</b> на этапе 2.');$('#z').onclick=()=>go(0)}
+];
+go(0,1);
+</script>
+</body>
+</html>
