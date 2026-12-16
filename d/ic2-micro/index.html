@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Майстер налаштування iC2-Micro · demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ece8;--paper:#f7f8f5;--ink:#16211f;--mut:#51605c;--line:#c5ccc6;--acc:#c03f17;--acc-soft:#f6ddd3;--ok:#1f6b4f;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.5 Onest,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{max-width:1320px;margin:0 auto;padding:0 32px}
+header{padding:36px 0 24px;display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:end}
+h1{font-size:clamp(32px,4.1vw,54px);line-height:1.06;letter-spacing:-.03em;font-weight:700}
+header p{color:var(--mut);max-width:48ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:32px;align-items:start;padding-bottom:72px}
+.stage{position:sticky;top:20px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.view{position:relative;height:min(50vh,430px);background:linear-gradient(#dfe4de,#f1f3ee);touch-action:pan-y}
+.view canvas{display:block;width:100%;height:100%}
+.tag{position:absolute;left:18px;top:14px;font-size:14px;color:var(--mut)}
+.tag b{display:block;font-size:25px;line-height:1.2;color:var(--ink);letter-spacing:-.02em}
+.codebox{padding:20px 20px 22px;border-top:1px solid var(--line)}
+.cap{font-size:14px;color:var(--mut);margin-bottom:6px}
+.code{font-weight:700;font-size:clamp(17px,1.72vw,24px);letter-spacing:-.02em;white-space:nowrap;display:flex}
+.code span{transition:background .5s var(--ease),color .5s;border-radius:3px;padding:2px 0}
+.code span.hit{background:var(--acc);color:#fff;transition:none}
+.spec{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border-top:1px solid var(--line)}
+.spec div{padding:12px 0 0}.spec div+div{padding-left:14px;border-left:1px solid var(--line)}
+.spec small{display:block;color:var(--mut);font-size:14px}.spec b{font-size:18px}
+.order{margin-top:18px;display:flex;gap:10px}
+.btn{min-height:48px;padding:0 20px;border-radius:5px;font-weight:600;background:var(--acc);color:#fff;flex:1;text-align:center;transition:transform .15s,background .2s}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--ink);flex:0 0 auto}
+.btn:active{transform:scale(.97)}
+@media(hover:hover){.btn:hover{background:#9f3210}.btn.alt:hover{background:var(--ink);color:#fff}.opt:not(:disabled):hover{border-color:var(--ink)}}
+.step{padding:22px 0 26px;border-top:2px solid var(--ink)}
+.step h2{font-size:20px;letter-spacing:-.01em;margin-bottom:4px}
+.step>p{color:var(--mut);font-size:15px;margin-bottom:14px;max-width:62ch}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.opts.pw{grid-template-columns:repeat(4,1fr)}.opts.two{grid-template-columns:repeat(2,1fr)}
+.opt{min-height:60px;padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:5px;transition:border-color .15s,background .2s,transform .15s}
+.opt b{display:block;font-weight:600;line-height:1.25}.opt small{color:var(--mut);font-size:14px;line-height:1.3;display:block;margin-top:2px}
+.opt:active{transform:scale(.98)}
+.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.opt[aria-pressed=true] small{color:#c4d0cb}
+.opt:disabled{cursor:not-allowed;background:repeating-linear-gradient(135deg,transparent 0 6px,#dde2dc 6px 7px);color:#5c6965}.opt:disabled small{color:#5c6965}
+.note{margin-top:10px;font-size:15px;color:var(--acc);min-height:0}.note:empty{display:none}
+.rules{background:var(--ink);color:#e6ece8;padding:64px 0 72px}
+.rules .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:center}
+.rules h2{font-size:clamp(26px,2.8vw,39px);line-height:1.12;letter-spacing:-.02em;margin-bottom:14px}
+.rules p{color:#b4c2bc;max-width:52ch}.rules p+p{margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:500;color:#a3b3ac;text-align:left;padding:8px 10px;font-size:14px}
+td{padding:10px;border-top:1px solid #3a4845}tr.on td{background:#f0b79f;color:#16211f}
+footer{padding:20px 0;font-size:14px;color:var(--mut)}footer .wrap{display:flex;justify-content:space-between;gap:20px}
+.bar{display:none}
+dialog{margin:auto;border:0;border-radius:6px;padding:28px;width:min(520px,calc(100vw - 32px));background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#16211fb8}
+dialog h2{font-size:25px;letter-spacing:-.02em;margin-bottom:12px}dialog li{padding:10px 0;border-top:1px solid var(--line);list-style:none;display:flex;justify-content:space-between;gap:16px}
+dialog ul{padding:0;margin-bottom:18px}dialog .mono{font-size:14px;text-align:right}
+@media(max-width:900px){
+.wrap{padding:0 16px}header{grid-template-columns:1fr;gap:10px;padding:22px 0 16px}h1{font-size:34px}
+.grid{grid-template-columns:minmax(0,1fr);gap:20px;padding-bottom:40px}.stage{position:relative;top:0}.view{height:250px}
+.code{font-size:min(4.35vw,22px)}.codebox{padding:16px}.spec small{font-size:13px}.spec div+div{padding-left:10px}.order .btn{padding:0 12px;white-space:nowrap}#tb td{white-space:nowrap}th:first-child,td:first-child{display:none}.opts,.opts.pw{grid-template-columns:repeat(2,1fr)}
+.rules{padding:48px 0}.rules .wrap{grid-template-columns:minmax(0,1fr);gap:28px}th,td{padding:8px 6px;font-size:14px}
+.bar{display:flex;position:sticky;bottom:0;z-index:5;background:var(--ink);color:#fff;padding:10px 16px;align-items:center;justify-content:space-between;gap:10px}
+.bar .mono{font-size:min(3.2vw,14px);white-space:nowrap}.bar .btn{flex:0 0 auto;min-height:44px;padding:0 14px}
+footer .wrap{flex-direction:column;gap:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Підберіть свій iC2‑Micro за&nbsp;п’ять кроків</h1><p>Майстер показує тільки ті варіанти, які справді існують разом. Типовий код збирається сам, помилитися в ньому не можна.</p></header>
+<main class="grid">
+<section class="stage" aria-label="Результат">
+ <div class="view" id="view"><div class="tag"><span id="fr"></span><b id="kw"></b></div></div>
+ <div class="codebox"><div class="cap">Типовий код</div><div class="code mono" id="code" aria-live="polite"></div>
+ <div class="spec"><div><small>Вихідний струм</small><b id="amp"></b></div><div><small>ЕМС</small><b id="emc"></b></div><div><small>Гальм. модуль</small><b id="brk"></b></div></div>
+ <div class="order"><button class="btn" data-order>Додати в заявку</button><button class="btn alt" id="copy">Копіювати</button></div></div>
+</section>
+<section id="steps" aria-label="Кроки"></section>
+</main></div>
+<section class="rules"><div class="wrap"><div><h2>Правила лежать окремо від&nbsp;верстки</h2><p>Один рядок таблиці дорівнює одній модифікації. Додали рядок в адмінці, і новий варіант з’явився в майстрі без правок коду.</p><p>Підсвічено рядок, який зараз обрано вище.</p></div><table><thead><tr><th>Живлення</th><th>кВт</th><th>Струм</th><th>Корпус</th><th>ЕМС</th><th>Гальм.</th></tr></thead><tbody id="tb" class="mono"></tbody></table></div></section>
+<footer><div class="wrap"><span>Дані з відкритого каталогу серії, перед запуском звіряються з вашим ТЗ. 3D-модель умовна.</span><span>DEMO · ERIKWORKK</span></div></footer>
+<div class="bar"><span class="mono" id="code2"></span><button class="btn" data-order>У заявку</button></div>
+<dialog id="dlg"><h2>Заявка зібрана</h2><ul id="list"></ul><button class="btn" id="close" style="width:100%">Змінити вибір</button></dialog>
+<script type="module">
+// ── правила (у робочій версії приходять з адмінки) ──
+const R=[
+ ['1N02','0.37','02A2','MA01c'],['1N02','0.75','04A2','MA01c'],['1N02','1.5','06A8','MA02c'],['1N02','2.2','09A6','MA02a'],
+ ['3N02','0.37','02A4','MA01a'],['3N02','0.75','04A2','MA01a'],['3N02','1.5','07A8','MA02a',1],['3N02','2.2','11A0','MA03a',1],['3N02','3.7','15A2','MA03a',1],['3N02','5.5','24A2','MA04a',1],['3N02','7.5','31A0','MA04a',1],['3N02','11','46A2','MA05a',1],
+ ['3N04','0.37','01A2','MA01a'],['3N04','0.75','02A2','MA01a'],['3N04','1.5','03A7','MA01a'],['3N04','2.2','05A3','MA02a',1],['3N04','3','07A2','MA02a',1],['3N04','4','09A0','MA02a',1],['3N04','5.5','12A0','MA03a',1],['3N04','7.5','15A5','MA03a',1],['3N04','11','23A0','MA04a',1],['3N04','15','31A0','MA04a',1],['3N04','18.5','37A0','MA05a',1],['3N04','22','43A0','MA05a',1]
+].map(([net,kw,a,fr,br])=>({net,kw,a,fr,br:!!br}));
+const NET={'1N02':['1 × 220 В','побутова мережа'],'3N02':['3 × 220 В','трифазна 220'],'3N04':['3 × 380 В','промислова мережа']};
+const EMC={'1N02':['F0','F4'],'3N02':['F4'],'3N04':['F2','F4']};
+const EN={F0:['Клас C1','житлові приміщення'],F2:['Клас C2','офіси та майстерні'],F4:['Клас C4','промислові об’єкти']};
+const IP={MA01c:'132G0188',MA02c:'132G0189',MA01a:'132G0190',MA02a:'132G0191',MA03a:'132G0192'};
+const PL={MA01c:'132G0202',MA02c:'132G0203',MA01a:'132G0204',MA02a:'132G0205',MA03a:'132G0205',MA04a:'132G0206',MA05a:'132G0206'};
+const S={net:'3N04',a:'05A3',emc:'F2',brake:false,acc:new Set()};
+const $=i=>document.getElementById(i),uk=s=>s.replace('.',','),amp=a=>uk(String(parseFloat(a.replace('A','.'))))+' А';
+let note='',prev=[];
+const cur=()=>R.find(r=>r.net==S.net&&r.a==S.a);
+const accs=()=>{const f=cur().fr;return[['op','Виносна панель OP2','132G0234'],['usb','Адаптер USB-C / RJ45','132G0326'],['ip','Комплект IP21',IP[f],'немає для корпусу '+f],['pl','Монтажна пластина для кабелів',PL[f]]]};
+function parts(){const r=cur();return['iC2-30','FA',r.net,'-'+r.a,'E20',S.emc,r.br?'+ACBC':'+ACXX']}
+const opt=(k,v,t,s,on,dis)=>`<button class="opt" data-k="${k}" data-v="${v}" aria-pressed="${!!on}" ${dis?'disabled':''}><b>${t}</b><small>${s}</small></button>`;
+const step=(h,p,c,o,n='')=>`<div class="step"><h2>${h}</h2><p>${p}</p><div class="opts ${c}">${o}</div><div class="note" role="status">${n}</div></div>`;
+function fix(){ // виправляє вибір, якщо він став несумісним
+ note='';const list=R.filter(r=>r.net==S.net&&(!S.brake||r.br));
+ if(S.brake&&!list.length){S.brake=false;note='Для однофазного живлення гальмівного модуля немає, тому цю вимогу знято.'}
+ if(!R.some(r=>r.net==S.net&&r.a==S.a&&(!S.brake||r.br))){const was=S.kw||'2.2',L=R.filter(r=>r.net==S.net&&(!S.brake||r.br));
+  const n=L.find(r=>+r.kw>=+was)||L[L.length-1];S.a=n.a;if(n.kw!=was)note=(note?note+' ':'')+`Потужність змінено на ${uk(n.kw)} кВт, бо ${uk(was)} кВт у такому поєднанні не випускають.`}
+ if(!EMC[S.net].includes(S.emc))S.emc=EMC[S.net][0];
+ S.kw=cur().kw;if(!IP[cur().fr])S.acc.delete('ip')}
+function draw(){const r=cur(),act=document.activeElement?.dataset,fk=act?.k&&[act.k,act.v];
+ $('steps').innerHTML=
+ step('Яке у вас живлення','Подивіться на ввід у щиті або запитайте електрика.','',Object.entries(NET).map(([k,[t,s]])=>opt('net',k,t,s,k==S.net)).join(''))+
+ step('Потужність двигуна','Беріть значення з шильдика. Якщо між двома, обирайте більше.','pw',R.filter(x=>x.net==S.net).map(x=>opt('a',x.a,uk(x.kw)+' кВт',S.brake&&!x.br?'без гальм. модуля':amp(x.a),x.a==S.a,S.brake&&!x.br)).join(''),note)+
+ step('Чи потрібен гальмівний резистор','Так, якщо треба швидко зупиняти важке: підйомник, центрифугу, пилораму.','two',opt('brake','0','Ні','звичайна зупинка',!S.brake)+opt('brake','1','Так',S.net=='1N02'?'тільки для трифазних':'модель із вбудованим модулем',S.brake,S.net=='1N02'))+
+ step('Де працюватиме','Від цього залежить клас ЕМС-фільтра.','two',EMC[S.net].map(e=>opt('emc',e,EN[e][1][0].toUpperCase()+EN[e][1].slice(1),EN[e][0],e==S.emc)).join(''))+
+ step('Додатково','Артикули підставляються під ваш корпус '+r.fr+'.','two',accs().map(([k,t,c,no])=>opt('acc',k,t,c||no,S.acc.has(k),!c)).join(''));
+ if(fk)document.querySelector(`.opt[data-k="${fk[0]}"][data-v="${fk[1]}"]`)?.focus({preventScroll:true});
+ const p=parts();$('code').innerHTML=p.map((x,i)=>`<span class="${prev.length&&prev[i]!=x?'hit':''}">${x}</span>`).join('');$('code2').textContent=p.join('');prev=p;
+ requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit')),260));
+ $('fr').textContent='Корпус '+r.fr;$('kw').textContent=uk(r.kw)+' кВт';$('amp').textContent=amp(r.a);$('emc').textContent=EN[S.emc][0];$('brk').textContent=r.br?'є':'немає';
+ $('tb').innerHTML=R.filter(x=>x.net==S.net).map(x=>`<tr class="${x==r?'on':''}"><td>${NET[x.net][0]}</td><td>${uk(x.kw)}</td><td>${amp(x.a)}</td><td>${x.fr}</td><td>${EMC[x.net].join(' ')}</td><td>${x.br?'так':'ні'}</td></tr>`).join('');
+ window.scene3d?.(r)}
+$('steps').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const{k,v}=b.dataset;
+ if(k=='acc')S.acc.has(v)?S.acc.delete(v):S.acc.add(v);else if(k=='brake')S.brake=v=='1';else S[k]=v;
+ if(k=='a')S.kw=cur().kw;fix();draw()};
+document.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{$('list').innerHTML=[['Перетворювач '+uk(cur().kw)+' кВт',parts().join('')],...accs().filter(a=>S.acc.has(a[0])).map(a=>[a[1],a[2]])].map(([a,b])=>`<li><span>${a}</span><span class="mono">${b}</span></li>`).join('');$('dlg').showModal()});
+$('close').onclick=()=>$('dlg').close();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(parts().join(''));$('copy').textContent='Скопійовано'}catch{$('copy').textContent='Виділіть код'}setTimeout(()=>$('copy').textContent='Копіювати',1400)};
+fix();draw();
+// ── 3D: умовний корпус, що росте разом із типорозміром ──
+try{const T=await import('three');const v=$('view'),ren=new T.WebGLRenderer({antialias:true,alpha:true});
+ ren.setPixelRatio(Math.min(devicePixelRatio,innerWidth<900?1.5:2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;v.prepend(ren.domElement);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,60);
+ sc.add(new T.HemisphereLight(0xffffff,0x9aa79f,1.9));const sun=new T.DirectionalLight(0xffffff,2.6);sun.position.set(-4,7,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-4,right:4,top:5,bottom:-3});sun.shadow.radius=6;sc.add(sun);
+ const M=(c,r=.55,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ const dark=M(0x2b3533,.6),face=M(0x3a4643,.5),metal=M(0xaab3af,.35,.7),light=M(0xd5dad4,.6),org=M(0xc03f17,.45),grn=M(0x1f6b4f,.5);
+ const root=new T.Group(),drive=new T.Group();root.add(drive);sc.add(root);
+ const box=(w,h,d,m,x,y,z,p=drive)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;p.add(b);return b};
+ box(1.3,2.5,1,dark,0,1.25,0);box(1.2,1.55,.08,face,0,1.6,.53);
+ for(let i=0;i<9;i++)box(.05,2.3,.5,metal,-.56+i*.14,1.25,-.72);
+ for(let i=0;i<7;i++)box(.1,.03,.7,M(0x141b1a),-.48+i*.16,2.51,0);
+ const cv=document.createElement('canvas');cv.width=256;cv.height=112;const cx=cv.getContext('2d'),tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
+ const scr=new T.Mesh(new T.PlaneGeometry(.84,.37),new T.MeshBasicMaterial({map:tx}));scr.position.set(0,2.08,.575);drive.add(scr);
+ const knob=new T.Mesh(new T.CylinderGeometry(.15,.17,.12,32),light);knob.rotation.x=Math.PI/2;knob.position.set(.32,1.55,.62);knob.castShadow=true;drive.add(knob);
+ [[-.36,1.66],[-.12,1.66],[-.36,1.44],[-.12,1.44]].forEach(([x,y],i)=>box(.17,.13,.06,i==3?org:light,x,y,.59));
+ box(1.2,.62,.14,M(0x232c2a,.7),0,.42,.53);
+ for(let i=0;i<6;i++)box(.12,.16,.08,light,-.45+i*.18,.42,.62);
+ const grp=f=>{const g=new T.Group();g.t=0;g.s=0;f(g);drive.add(g);return g};
+ const brake=grp(g=>{box(.12,.16,.1,org,-.45,.2,.62,g);box(.12,.16,.1,org,-.27,.2,.62,g)});
+ const filt=grp(g=>box(1.32,.2,1.02,grn,0,-.1,0,g));
+ const ip=grp(g=>{box(1.46,.14,1.2,light,0,2.66,.02,g);box(1.46,.1,1.2,light,0,-.02,.02,g)});
+ const plate=grp(g=>{box(1.1,.45,.05,metal,0,-.3,.3,g);for(let i=0;i<3;i++)box(.16,.1,.14,dark,-.34+i*.34,-.36,.38,g)});
+ const op=new T.Group();op.t=op.s=0;root.add(op);box(.85,1.25,.14,dark,0,0,0,op);box(.65,.45,.03,light,0,.3,.08,op);[-.2,0,.2].forEach(x=>{box(.14,.12,.05,light,x,-.12,.08,op);box(.14,.12,.05,x?light:org,x,-.34,.08,op)});
+ const floor=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.2}));floor.rotation.x=-Math.PI/2;floor.position.y=-.62;floor.receiveShadow=true;sc.add(floor);
+ const SZ={MA01c:[.72,.7,.8],MA01a:[.72,.74,.85],MA02c:[.8,.78,.88],MA02a:[.84,.84,.92],MA03a:[.98,.94,1],MA04a:[1.2,1.05,1.08],MA05a:[1.42,1.15,1.15]};
+ let tg=new T.Vector3(...SZ.MA02a),mx=0,my=0,rx=0,ry=0,vis=true;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ window.scene3d=r=>{tg.set(...SZ[r.fr]);brake.t=+r.br;filt.t=+(S.emc!='F4');ip.t=+S.acc.has('ip');plate.t=+S.acc.has('pl');op.t=+S.acc.has('op');
+  cx.fillStyle='#10201b';cx.fillRect(0,0,256,112);cx.fillStyle='#ff9a6e';cx.font='700 70px "JetBrains Mono",monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(parseFloat(r.a.replace('A','.')).toFixed(1),128,60);tx.needsUpdate=true};
+ scene3d(cur());document.fonts?.ready.then(()=>scene3d(cur()));drive.scale.copy(tg);
+ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ const size=()=>{const w=v.clientWidth,h=v.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};new ResizeObserver(size).observe(v);size();
+ new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(v);
+ let last=performance.now();(function loop(now){requestAnimationFrame(loop);if(!vis)return;const k=still?1:1-Math.exp(-7*Math.min(.05,((now||last)-last)/1000));last=now||last;
+  drive.scale.lerp(tg,k);for(const g of[brake,filt,ip,plate,op]){g.s+=(g.t-g.s)*k;g.visible=g.s>.02;g.scale.setScalar(Math.max(g.s,.001))}
+  filt.scale.set(1,Math.max(filt.s,.001),1);ip.scale.set(1,1,1);ip.children[0].position.y=2.66+(1-ip.s)*.9;ip.children[1].position.y=-.02-(1-ip.s)*.4;
+  op.position.set(drive.scale.x*.65+.75,1.3,.5);root.position.x=-op.s*.5;
+  rx+=(my*.22-rx)*k;ry+=(-.5+mx*1.1-ry)*k;root.rotation.set(rx,ry,0);cam.position.set(0,2.1,7.7);cam.lookAt(0,1.1,0);ren.render(sc,cam)})();
+}catch(e){$('view').style.height='90px'}
+</script>
+</body></html>
