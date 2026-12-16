@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Конверсія операторів контакт-центру</title><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet"><style>
+:root{--ink:#1c2530;--mut:#56626f;--bg:#eef1f3;--card:#fff;--line:#ced6dc;--new:#dcebf7;--sec:#f6e8d3;--ac:#0f5f8c;--tot:#1c2530}
+*{box-sizing:border-box;margin:0}body{font:16px/1.55 Onest,sans-serif;color:var(--ink);background:var(--bg);min-height:100dvh}
+main{max-width:1180px;margin:0 auto;padding:40px 24px}h1{font-weight:700;font-size:clamp(27px,3.4vw,42px);line-height:1.12;letter-spacing:-.02em;max-width:24ch;text-wrap:balance}
+.lead{color:var(--mut);margin:12px 0 24px;max-width:64ch}h2{font-size:19px;font-weight:600;margin:32px 0 4px}.hint{color:var(--mut);font-size:14.5px;margin-bottom:12px;max-width:70ch}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:14px}label{font-size:14px;font-weight:500;display:grid;gap:4px}
+select,button,input{font:500 15px Onest,sans-serif;color:var(--ink)}select,button,.row input{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #9aa7b2;background:#fff}
+button{cursor:pointer;background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}button:active{transform:scale(.97)}button.g{background:transparent;color:var(--ac)}:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+.sc{overflow-x:auto;border:1px solid var(--line);background:#fff}table{border-collapse:separate;border-spacing:0;width:100%}td,th{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 10px;font-size:14.5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600;font-size:13px;background:#f3f5f7}td:first-child,th:first-child,.l{text-align:left!important}.n{background:var(--new)}.s{background:var(--sec)}th.c{text-align:center}
+#sum td:first-child,#sum thead tr:first-child th:first-child{position:sticky;left:0;background:#f3f5f7;z-index:1}#sum .t td{background:var(--tot)!important;color:#fff;font-weight:600}
+.p{font-weight:700}.f{font:12px/1.45 "JetBrains Mono",monospace;font-weight:400;display:inline-block;max-width:190px;white-space:normal;overflow-wrap:anywhere;text-align:left}#in td{padding:0}#in td.l{padding:8px 10px}#in input{width:100%;min-width:74px;height:44px;border:0;background:transparent;text-align:right;padding:0 10px;font-variant-numeric:tabular-nums}#in select{border:0;background:transparent;width:100%;min-width:140px}#in .bad td{background:#fbd5d0}
+#note{margin-top:12px;max-width:78ch}#err{color:#a12a1c;font-weight:500;min-height:1.6em;margin-top:8px}
+footer{margin-top:28px;color:var(--mut);font-size:13.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}@media(max-width:700px){main{padding:26px 16px}.row label,.row input,.row select{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style></head><body><main>
+<h1>Конверсія операторів контакт-центру</h1><p class="lead">Оператори вписують лише цифри в аркуш «Дані». Шапка сама рахує кожного оператора і центр загалом, окремо по нових і вторинних лідах.</p>
+<div class="row"><label>Період<select id="per"><option value="">14–16 грудня</option><option>14.12</option><option>15.12</option><option>16.12</option></select></label>
+<label>Відсоток записів від<select id="base"><option value="a">тих, хто відповів</option><option value="c">усіх дзвінків</option></select></label><button class="g" id="fx">Показати формули</button></div>
+<div class="sc" tabindex="0" role="region" aria-label="Зведення"><table id="sum"><thead><tr><th rowspan="2">Оператор</th><th colspan="2" class="c">Усі дзвінки</th><th colspan="4" class="c n">Нові ліди</th><th colspan="4" class="c s">Вторинні ліди</th><th rowspan="2">Запис,<br>разом</th></tr><tr><th style="text-align:right!important">Усього</th><th>Успішні</th><th class="n">Дзвінки</th><th class="n">Відповіли</th><th class="n">Записи</th><th class="n">%</th><th class="s">Дзвінки</th><th class="s">Відповіли</th><th class="s">Записи</th><th class="s">%</th></tr></thead><tbody id="b"></tbody></table></div>
+<p id="note"></p>
+<h2>Новий співробітник</h2><p class="hint">Одне ім'я в аркуші «Оператори», і людина з'являється в шапці та у випадаючому списку. Формули копіювати не треба.</p>
+<form class="row" id="add"><label>Ім'я<input id="nm" maxlength="24" placeholder="Наприклад, Ірина" autocomplete="off"></label><button>Додати</button></form>
+<h2>Аркуш «Дані»</h2><p class="hint">Спробуйте змінити будь-яку цифру. Якщо записів більше, ніж відповідей, рядок підсвітиться.</p>
+<div class="sc" tabindex="0" role="region" aria-label="Дані"><table id="in"><thead><tr><th>Дата</th><th class="l">Оператор</th><th class="n">Нові: дзвінки</th><th class="n">відповіли</th><th class="n">записи</th><th class="s">Вторинні: дзвінки</th><th class="s">відповіли</th><th class="s">записи</th></tr></thead><tbody id="d"></tbody></table></div><p id="err" role="status"></p>
+<footer><span>Імена та цифри вигадані.</span><span>DEMO · ERIKWORKK</span></footer></main>
+<script>const $=i=>document.getElementById(i);let ops=['Олена','Максим','Софія'],fx=false;
+const D=[['14.12','Олена',42,28,9,18,14,6],['14.12','Максим',35,19,4,22,15,5],['14.12','Софія',8,6,4,5,4,3],['15.12','Олена',39,25,8,20,16,7],['15.12','Максим',44,26,6,17,11,3],['15.12','Софія',10,7,5,6,5,3],['16.12','Олена',21,13,4,9,7,3],['16.12','Максим',24,15,3,12,8,3],['16.12','Софія',0,0,0,0,0,0]];
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),pc=(a,b)=>b?a/b:0,P=v=>(v*100).toFixed(1).replace('.',',')+' %';
+function draw(){const per=$('per').value,k=$('base').value,row=o=>{const s=[0,0,0,0,0,0];D.forEach(r=>{if((!per||r[0]==per)&&(!o||r[1]==o))for(let i=0;i<6;i++)s[i]+=r[i+2]});return s};
+const tr=(name,s,i)=>{const b1=k=='a'?s[1]:s[0],b2=k=='a'?s[4]:s[3],r=i+5,c=k=='a'?['E','I','C']:['D','H','B'],all=i<0,R=all?4:r,q=(n,x)=>`=SUMIFS(Дані!${x}:${x};Дані!$B:$B;$A${r};Дані!$A:$A;">="&$B$1;Дані!$A:$A;"<="&$D$1)`,S=(x,n)=>all?`=SUM(${n}5:${n})`:q(n,x);
+const v=[[s[0]+s[3],`=D${R}+H${R}`],[s[1]+s[4],`=E${R}+I${R}`],[s[0],S('C','D'),'n'],[s[1],S('D','E'),'n'],[s[2],S('E','F'),'n'],[P(pc(s[2],b1)),`=IFERROR(F${R}/${c[0]}${R};0)`,'n p'],[s[3],S('F','H'),'s'],[s[4],S('G','I'),'s'],[s[5],S('H','J'),'s'],[P(pc(s[5],b2)),`=IFERROR(J${R}/${c[1]}${R};0)`,'s p'],[P(pc(s[2]+s[5],b1+b2)),`=IFERROR((F${R}+J${R})/${c[2]}${R};0)`,'p']];
+return`<tr class="${all?'t':''}"><td>${esc(name)}</td>${v.map(x=>`<td class="${x[2]||''}">${fx?`<span class="f">${esc(x[1])}</span>`:x[0]}</td>`).join('')}</tr>`};
+const T=row();$('b').innerHTML=tr('Контакт-центр',T,-1)+ops.map((o,i)=>tr(o,row(o),i)).join('');
+const cv=s=>k=='a'?pc(s[2]+s[5],s[1]+s[4]):pc(s[2]+s[5],s[0]+s[3]),act=ops.map(row).filter(s=>s[0]+s[3]),avg=act.length?act.reduce((a,s)=>a+cv(s),0)/act.length:0;
+$('note').textContent=`Конверсія центру ${P(cv(T))} рахується від сум. Якби взяти середнє з відсотків операторів, вийшло б ${P(avg)}${P(avg)==P(cv(T))?'.':', бо в операторів різна кількість дзвінків.'}`;
+$('fx').textContent=fx?'Показати значення':'Показати формули'}
+function check(){let n=0;document.querySelectorAll('#d tr').forEach((t,i)=>{const r=D[i],b=r[3]>r[2]||r[4]>r[3]||r[6]>r[5]||r[7]>r[6];t.classList.toggle('bad',b);n+=b});$('err').textContent=n?'Перевірте підсвічені рядки: відповідей не може бути більше, ніж дзвінків, а записів більше, ніж відповідей.':''}
+function inp(){$('d').innerHTML=D.map((r,i)=>`<tr><td class="l">${r[0]}</td><td><select data-i="${i}" aria-label="Оператор, рядок ${i+1}">${ops.map(o=>`<option${o==r[1]?' selected':''}>${esc(o)}</option>`).join('')}</select></td>${r.slice(2).map((v,j)=>`<td class="${j<3?'n':'s'}"><input type="number" min="0" inputmode="numeric" value="${v}" data-i="${i}" data-j="${j+2}" aria-label="Рядок ${i+1}, колонка ${j+3}"></td>`).join('')}</tr>`).join('');check()}
+$('d').oninput=e=>{const t=e.target,i=+t.dataset.i;if(t.dataset.j)D[i][+t.dataset.j]=Math.max(0,parseInt(t.value)||0);else D[i][1]=t.value;check();draw()};
+$('add').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n||ops.includes(n)){$('nm').focus();return}ops.push(n);D.push(['16.12',n,0,0,0,0,0,0]);$('nm').value='';inp();draw()};
+$('per').onchange=$('base').onchange=draw;$('fx').onclick=()=>{fx=!fx;draw()};inp();draw();</script></body></html>
