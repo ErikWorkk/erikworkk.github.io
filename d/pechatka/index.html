@@ -1,0 +1,52 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мужская печатка с камнями, 3D-модель (концепт)</title><meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Prata&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+:root{--bg:#cfd2cb;--bg2:#e6e7e1;--ink:#1d2622;--mut:#48534d;--line:#aab0a8;--acc:#7a2e1d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Golos Text",sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);min-height:100dvh}
+.stage{position:relative;background:radial-gradient(90% 70% at 50% 45%,#eceee8,#c3c8c0);min-height:560px}
+model-viewer{position:absolute;inset:0;width:100%;height:100%;--poster-color:transparent;background:transparent}
+.tag{position:absolute;right:20px;bottom:16px;font-size:12px;letter-spacing:.08em;color:var(--mut);pointer-events:none}
+.hint{position:absolute;left:20px;bottom:16px;font-size:14px;color:var(--mut);pointer-events:none}
+.dot{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);background:var(--bg2);color:var(--ink);font:600 14px/1 "Golos Text";cursor:pointer;padding:0;transition:background .15s,color .15s,opacity .2s;position:relative}
+.dot::after{content:"";position:absolute;inset:-8px}
+.dot:not([data-visible]){opacity:0;pointer-events:none}.dot.on{background:var(--acc);border-color:var(--acc);color:#fff}
+aside{background:var(--bg2);padding:48px 44px;display:flex;flex-direction:column;gap:28px;justify-content:center}
+h1{font:400 clamp(30px,3vw,42px)/1.14 Prata,serif;margin:0;letter-spacing:-.01em}p{margin:0;color:var(--mut);max-width:52ch}
+.metal{display:flex;flex-wrap:wrap;gap:8px}.metal button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:none;border-radius:4px;font:500 15px "Golos Text";color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:10px;transition:border-color .15s,transform .15s}
+.metal i{width:16px;height:16px;border-radius:50%;background:var(--c)}.metal button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}button:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.w{display:flex;align-items:baseline;gap:12px;margin-top:14px}.w b{font:400 31px/1 Prata,serif;white-space:nowrap}
+h2{font:600 16px/1.3 "Golos Text";margin:0 0 6px}
+ol{list-style:none;margin:0;padding:0}ol button{display:grid;grid-template-columns:28px 1fr auto;width:100%;text-align:left;gap:4px;align-items:center;min-height:44px;background:none;border:0;border-top:1px solid var(--line);font:400 15px/1.35 "Golos Text";color:var(--ink);cursor:pointer;padding:7px 0}
+ol b{font-weight:600}ol span{color:var(--mut);white-space:nowrap}ol button.on,ol button.on span{color:var(--acc)}
+.dl{color:var(--ink);font-weight:600;text-underline-offset:4px}
+@media(hover:hover){.metal button:hover{border-color:var(--ink)}ol button:hover{color:var(--acc)}}
+@media(max-width:900px){main{grid-template-columns:1fr}.stage{min-height:0;height:54dvh}aside{padding:28px 16px 48px}.hint,.tag{bottom:10px}.hint{left:16px}.tag{right:16px}}
+</style></head><body><main>
+<div class="stage"><model-viewer id="mv" src="model.glb" alt="3D-модель мужской печатки с прямоугольным камнем и двумя дорожками мелких камней" environment-image="studio.hdr" tone-mapping="aces" exposure="1" shadow-intensity="1.1" shadow-softness=".8" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="14deg" interaction-prompt="none" camera-orbit="38deg 58deg 82mm" min-camera-orbit="auto auto 45mm" max-camera-orbit="auto auto 130mm" field-of-view="26deg">
+</model-viewer><div class="hint">Крутите и приближайте</div><div class="tag">DEMO · ERIKWORKK</div></div>
+<aside><div><h1>Печатка с камнями, модель под отливку</h1><p style="margin-top:14px">Это концепт, а не ваше изделие: показываю, в каком виде отдам модель. Вашу построю по фото и шести замерам.</p></div>
+<div><div class="metal" id="metal"></div><div class="w"><b id="wt"></b><p>примерный вес отливки, без камней</p></div></div>
+<div><h2>Что замерить штангенциркулем</h2><ol id="list"></ol></div>
+<a class="dl" href="ring.stl" download>Скачать STL этого примера</a></aside></main>
+<script>
+const VOL=1.365,mv=document.getElementById('mv');
+const M=[['Жёлтое золото 585',13.6,[1,.74,.36],'#d9a648'],['Красное золото 585',13.2,[.96,.6,.44],'#cf8a6a'],['Серебро 925',10.3,[.93,.92,.89],'#b9bbb8']];
+const S=[['Внутренний диаметр','20 мм','0 0.0005 0.0075','0 0 1','0deg 82deg 82mm','0m -0.01m 0.0026m'],
+['Ширина и длина площадки','13,5 × 15 мм','0.0062 0.0137 -0.0068','0 1 0','20deg 22deg 78mm'],
+['Высота над пальцем','3,7 мм','0.0068 0.0118 0.004','1 0 0','12deg 84deg 82mm'],
+['Центральный камень','8 × 10,4 мм','0 0.0151 0','0 1 0','8deg 14deg 66mm'],
+['Мелкие камни','16 шт., Ø 1,25 мм','0.00555 0.0138 0.0021','0 1 0','55deg 28deg 52mm'],
+['Шинка внизу','5,2 × 1,75 мм','0 -0.01175 0','0 -1 0','25deg 128deg 82mm']];
+const list=document.getElementById('list'),metal=document.getElementById('metal'),spots=[];
+function pick(i){[...list.querySelectorAll('button')].forEach((b,k)=>b.classList.toggle('on',k==i));spots.forEach((b,k)=>b.classList.toggle('on',k==i));mv.autoRotate=false;mv.resetTurntableRotation(0);mv.cameraOrbit=S[i][4]}
+S.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button"><b>${i+1}</b>${s[0]}<span>${s[1]}</span></button>`;li.firstChild.onclick=()=>pick(i);list.append(li);
+const d=document.createElement('button');d.className='dot';d.type='button';d.slot='hotspot-'+i;d.dataset.position=s[5]&&i==0?'0 -0.0099 0.0012':s[2];d.dataset.normal=i==0?'0 -0.5 1':s[3];d.dataset.visibilityAttribute='visible';d.textContent=i+1;d.setAttribute('aria-label',s[0]);d.onclick=()=>pick(i);mv.append(d);spots.push(d)});
+let cur=0;function paint(){const m=M[cur];document.getElementById('wt').textContent='≈ '+(VOL*m[1]).toFixed(1).replace('.',',')+' г';[...metal.children].forEach((b,k)=>b.setAttribute('aria-pressed',k==cur));const mt=mv.model&&mv.model.materials.find(x=>x.name=='metal');mt&&mt.pbrMetallicRoughness.setBaseColorFactor([...m[2],1])}
+M.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<i style="--c:${m[3]}"></i>${m[0]}`;b.onclick=()=>{cur=i;paint()};metal.append(b)});
+mv.addEventListener('load',paint);paint();if(matchMedia('(prefers-reduced-motion:reduce)').matches)mv.autoRotate=false;
+</script></body></html>
