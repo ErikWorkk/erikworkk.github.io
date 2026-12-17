@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Оплата и защищённый урок, demo</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6e8e1;--paper:#f6f7f2;--ink:#1b2421;--mute:#56625c;--line:#c5cabf;--acc:#ffc21a;--green:#1f6b4f;--red:#a8321f;--dark:#131917;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 "Golos Text",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,.num{font-family:Geologica,sans-serif;letter-spacing:-.025em;line-height:1.07;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(36px,5.1vw,70px)}
+h2{font-size:clamp(29px,3.5vw,47px)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
+canvas{display:block;width:100%;height:100%}
+
+/* первый экран */
+.hero{display:grid;grid-template-columns:1.32fr 1fr;min-height:100dvh}
+.stage{position:relative;background:var(--dark);color:#f3f1e8;overflow:hidden;min-height:430px}
+.stage canvas{position:absolute;inset:0}
+.stage .txt{position:relative;padding:clamp(24px,4vw,56px);max-width:760px;pointer-events:none}
+.stage p{margin-top:18px;max-width:42ch;color:#d5d8cf}
+.hint{position:absolute;inset:auto 0 0;padding:56px clamp(16px,4vw,56px) 20px;font-size:15px;color:#f3f1e8;background:linear-gradient(#0d121100,#0d1211d9);pointer-events:none}
+.pay{display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,4.4vw,72px) clamp(16px,4.4vw,72px);background:var(--paper)}
+.price{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.price .num{font-size:54px}
+.price span{color:var(--mute)}
+label{display:block;font-size:15px;font-weight:500;margin:20px 0 7px}
+.in{width:100%;height:52px;padding:0 15px;border:1.5px solid #8e988f;border-radius:6px;background:#fff;transition:border-color .16s}
+.in:focus{border-color:var(--green);outline:0;box-shadow:0 0 0 3px #1f6b4f33}
+.in.bad{border-color:var(--red)}
+.err{color:var(--red);font-size:14px;min-height:21px;margin-top:4px}
+.card{display:flex;justify-content:space-between;align-items:center;border-style:dashed;background:transparent;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;gap:10px}
+.btn{color:var(--ink);display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 26px;border:0;border-radius:6px;background:var(--acc);font-weight:600;cursor:pointer;transition:transform .16s var(--ease),background .16s}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.65;cursor:default}
+@media(hover:hover){.btn:hover{background:#ffcf4a}.btn.ghost:hover{background:#ffffff1f}}
+.pay .btn{width:100%;margin-top:22px}
+.small{font-size:14px;color:var(--mute);margin-top:14px}
+
+/* письмо */
+.mail{padding-block:clamp(60px,8vw,116px);display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(28px,6vw,96px);align-items:center}
+.mail p{margin-top:16px;max-width:44ch;color:#3c4843}
+.letter{background:#fff;border-radius:4px;transform:rotate(-1.2deg);box-shadow:0 26px 50px -26px #1b242166;overflow:hidden}
+.letter header{padding:18px 26px;border-bottom:1px solid var(--line);font-size:15px;color:var(--mute);overflow-wrap:anywhere}
+.letter header b{display:block;color:var(--ink);font-size:19px;font-weight:600}
+.letter .b{padding:24px 26px 28px}
+.letter .b p{margin:0 0 14px;max-width:none}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;padding:16px 0;margin:0 0 20px;border-block:1px solid var(--line)}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.letter.in1{animation:drop .5s var(--ease)}
+@keyframes drop{from{opacity:0;transform:translateY(-30px) rotate(-3deg)}}
+
+/* урок */
+.lesson{background:var(--dark);color:#f3f1e8;padding:clamp(56px,7vw,104px) 0}
+.lhead{display:flex;justify-content:space-between;align-items:end;gap:28px;flex-wrap:wrap;margin-bottom:30px}
+.lhead p{color:#c4c8bd;max-width:46ch}
+.room{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px}
+.player{position:relative;aspect-ratio:16/9;background:#0b0f0e;border-radius:6px;overflow:hidden;user-select:none}
+.wm{position:absolute;left:0;top:0;font:500 clamp(12px,1.25vw,16px)/1.3 "Golos Text",sans-serif;color:#fff;opacity:.64;text-shadow:0 1px 3px #000a;white-space:nowrap;transition:transform 1.4s cubic-bezier(.65,0,.35,1);pointer-events:none}
+.bar{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:14px;padding:26px 16px 12px;background:linear-gradient(#0000,#000b)}
+.bar button{width:44px;height:44px;border:0;border-radius:50%;background:var(--acc);color:#1b2421;cursor:pointer;display:grid;place-items:center;flex:none}
+.track{flex:1;height:5px;border-radius:3px;background:#ffffff40;overflow:hidden}
+.track i{display:block;height:100%;background:var(--acc);transform-origin:0 0;transform:scaleX(0)}
+.time{font-size:14px;font-variant-numeric:tabular-nums}
+.lock{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:20px;background:#0c1110f2;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.lock.on{opacity:1;visibility:visible}
+.lock b{font:600 clamp(19px,2.3vw,30px)/1.15 Geologica,sans-serif}
+.lock span{color:#c4c8bd;max-width:44ch;font-size:15px}
+.ch{list-style:none;padding:0}
+.ch button{width:100%;min-height:62px;text-align:left;background:none;border:0;border-bottom:1px solid #ffffff26;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#c4c8bd;transition:color .16s}
+.ch button[aria-pressed=true]{color:var(--acc);font-weight:600}
+.btn.ghost{background:transparent;color:#f3f1e8;box-shadow:inset 0 0 0 1.5px #ffffff70;min-height:50px;width:100%;margin-top:22px;padding:0 10px;white-space:nowrap}
+.btn.sm{min-height:46px}
+
+/* сборка */
+.how{padding-block:clamp(60px,8vw,116px)}
+.how h2{max-width:17ch}
+.rows{margin-top:38px;border-top:2px solid var(--ink)}
+.r{display:grid;grid-template-columns:220px 1fr 230px;gap:28px;padding:20px 0;border-bottom:1px solid var(--line)}
+.r b{font-weight:600}.r span:last-child{text-align:right;color:var(--mute)}
+footer{padding:0 0 34px;font-size:14px;color:var(--mute)}
+.tag{position:fixed;right:12px;bottom:10px;z-index:9;font-size:11px;letter-spacing:.08em;background:#1b2421e0;color:#fff;padding:5px 9px;border-radius:3px;pointer-events:none}
+@media(max-width:940px){
+ .hero{grid-template-columns:1fr}.stage{min-height:min(66dvh,540px)}
+ .mail,.room{grid-template-columns:minmax(0,1fr)}
+ .r{grid-template-columns:1fr;gap:4px}.r span:last-child{text-align:left}
+ .wm{font-size:12px}.tag{position:absolute;top:12px;bottom:auto;right:16px}.stage .txt{padding-top:50px}.stage{min-height:min(74dvh,600px)}
+ .player{aspect-ratio:4/3}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+  <div class="stage" id="stage"><canvas id="c1" aria-label="Натюрморт, свет на котором двигается за курсором"></canvas>
+    <div class="txt"><h1>Один источник света, три разных кадра</h1><p>Пилотный урок по предметной съёмке, 18 минут. Доступ приходит на почту сразу после оплаты.</p></div>
+    <div class="hint">Ведите по кадру: свет идёт следом</div>
+  </div>
+  <form class="pay" id="pay" novalidate>
+    <div class="price"><span>Доступ к уроку</span><span class="num" style="color:var(--ink)">29 €</span></div>
+    <label for="em">Почта, на неё придёт доступ</label>
+    <input class="in" id="em" type="email" autocomplete="off" value="anna@example.com" aria-describedby="er">
+    <div class="err" id="er" role="alert"></div>
+    <label style="margin-top:6px">Карта</label>
+    <div class="in card"><span>4242 4242 4242 4242</span><span>тест</span></div>
+    <button class="btn" id="go">Оплатить 29 €</button>
+    <p class="small">Это demo: деньги не списываются, данные никуда не уходят. В рабочей версии здесь форма Stripe, карту видит только он.</p>
+  </form>
+</section>
+
+<section class="wrap mail" id="mail">
+  <div><h2>Через минуту доступ уже в почте</h2><p>Оплата прошла, платформа сама создала ученика и отправила письмо. Вам не нужно сверять платежи и раздавать доступы руками.</p></div>
+  <article class="letter" id="letter">
+    <header><b>Ваш урок открыт</b>Кому: <span class="e"></span></header>
+    <div class="b"><p>Оплата 29 € получена, спасибо. Данные для входа в кабинет:</p>
+    <dl><dt>Логин</dt><dd class="e"></dd><dt>Пароль</dt><dd>kX7-demo-42</dd><dt>Устройства</dt><dd>одно одновременно</dd></dl>
+    <a class="btn" href="#lesson" id="open" style="text-decoration:none;color:inherit">Открыть урок</a></div>
+  </article>
+</section>
+
+<section class="lesson" id="lesson"><div class="wrap">
+  <div class="lhead"><h2>На видео видно, кто его смотрит</h2><p>Почта ученика плавает поверх видео и меняет место. Если запись утечёт, по знаку видно, из какого аккаунта.</p></div>
+  <div class="room">
+    <div class="player" id="player"><canvas id="c2"></canvas>
+      <div class="wm" id="wm"></div>
+      <div class="bar"><button id="pp" aria-label="Пауза"></button><div class="track"><i id="tr"></i></div><span class="time" id="tm">0:00 / 18:00</span></div>
+      <div class="lock" id="lock" role="status"><b>Урок открыт на другом устройстве</b><span>Вход с нового телефона остановил просмотр здесь. Один аккаунт, один зритель.</span><button class="btn sm" id="back">Продолжить здесь</button></div>
+    </div>
+    <div><ul class="ch" id="ch">
+      <li><button aria-pressed="true"><span>Боковой свет</span><span>0:00</span></button></li>
+      <li><button aria-pressed="false"><span>Контровой свет</span><span>6:00</span></button></li>
+      <li><button aria-pressed="false"><span>Мягкий верхний</span><span>12:00</span></button></li></ul>
+      <button class="btn ghost" id="dev">Войти со второго устройства</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="wrap how"><h2>Из чего это собирается у вас</h2>
+  <div class="rows">
+    <div class="r"><b>Kwiga</b><span>Страница оплаты, кабинет ученика, письмо с доступом, контроль IP и устройств</span><span>от 19 $ в месяц</span></div>
+    <div class="r"><b>VdoCipher</b><span>Шифрование видео (DRM) и водяной знак с данными ученика</span><span>около 149 $ в год</span></div>
+    <div class="r"><b>Stripe</b><span>Приём карт в евро, после оплаты доступ открывается сам</span><span>комиссия с платежа</span></div>
+    <div class="r"><b>Скринкаст</b><span>5–10 минут: как самому добавить следующий урок и модуль</span><span>входит в работу</span></div>
+  </div>
+</section>
+</main>
+<footer class="wrap">Тема урока, цена и почта условные. Цены сервисов на декабрь 2026, перед стартом сверяем на их сайтах.</footer>
+<div class="tag">DEMO · ERIKWORKK</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const S=window.S={play:true,t:34,ch:0,locked:false,mx:-.7,my:-.1};
+const ic={p:'<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>',s:'<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6z"/></svg>'};
+const em=$('#em');
+function mail(){const v=em.value.trim()||'anna@example.com';$$('.e').forEach(e=>e.textContent=v);$('#wm').textContent=v+' · ID 1042'}
+mail();em.oninput=()=>{mail();em.classList.remove('bad');$('#er').textContent=''};
+$('#pay').onsubmit=e=>{e.preventDefault();
+ if(!/^\S+@\S+\.\S{2,}$/.test(em.value.trim())){em.classList.add('bad');$('#er').textContent='Проверьте почту: без неё доступ не дойдёт';em.focus();return}
+ const b=$('#go');b.disabled=true;b.textContent='Проводим платёж…';
+ setTimeout(()=>{b.textContent='Оплачено, письмо отправлено';const l=$('#letter');l.classList.remove('in1');void l.offsetWidth;$('#mail').scrollIntoView({block:'center'});l.classList.add('in1');setTimeout(()=>{b.disabled=false;b.textContent='Оплатить 29 €'},3500)},1100)};
+function icon(){$('#pp').innerHTML=S.play?ic.p:ic.s;$('#pp').setAttribute('aria-label',S.play?'Пауза':'Смотреть')}icon();
+$('#pp').onclick=()=>{S.play=!S.play;icon()};
+function chap(i){S.ch=i;$$('#ch button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+$$('#ch button').forEach((b,i)=>b.onclick=()=>{S.t=i*360+2;chap(i);S.play=!S.locked;icon()});
+$('#dev').onclick=()=>{S.locked=true;S.play=false;icon();$('#lock').classList.add('on')};
+$('#back').onclick=()=>{S.locked=false;S.play=true;icon();$('#lock').classList.remove('on')};
+let k=0;const pos=[[.06,.1],[.52,.2],[.2,.55],[.6,.62],[.34,.08],[.05,.66],[.56,.4]];
+function wm(){const p=$('#player'),w=$('#wm'),q=pos[k++%pos.length];w.style.transform=`translate(${Math.max(8,Math.min(q[0]*p.clientWidth,p.clientWidth-w.offsetWidth-10))}px,${q[1]*p.clientHeight}px)`}
+wm();setInterval(()=>S.play&&wm(),3200);addEventListener('resize',wm);
+const f=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+setInterval(()=>{if(S.play){S.t=(S.t+.25)%1080;const c=Math.floor(S.t/360);if(c!==S.ch)chap(c)}$('#tr').style.transform=`scaleX(${S.t/1080})`;$('#tm').textContent=f(S.t)+' / 18:00'},250);
+$('#stage').addEventListener('pointermove',e=>{const r=$('#stage').getBoundingClientRect();S.mx=(e.clientX-r.left)/r.width*2-1;S.my=(e.clientY-r.top)/r.height*2-1});
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+const S=window.S,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let R;try{R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})}catch(e){}
+if(R){
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;
+const sc=new T.Scene();sc.background=new T.Color('#131917');
+const cam=new T.PerspectiveCamera(30,1,.1,60);
+const M=(c,r,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+// циклорама: пол плавно переходит в фон
+const sh=[];for(let i=0;i<=24;i++){const a=i/24*Math.PI/2;sh.push([-4-Math.sin(a)*2.5,2.5-Math.cos(a)*2.5])}
+const prof=[[9,0],...sh,[-6.5,12]],g=new T.BufferGeometry(),v=[],ix=[];
+prof.forEach(([z,y])=>v.push(-16,y,z,16,y,z));for(let i=0;i<prof.length-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}
+g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();
+const floor=new T.Mesh(g,M('#8fa096',.95));floor.material.side=T.DoubleSide;floor.receiveShadow=true;sc.add(floor);
+const add=(geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;sc.add(m);return m};
+const lathe=p=>new T.LatheGeometry(new T.SplineCurve(p.map(a=>new T.Vector2(...a))).getPoints(70),96);
+const vase=add(lathe([[.001,0],[.42,.01],[.62,.35],[.72,.85],[.55,1.45],[.24,1.85],[.2,2.15],[.31,2.36],[.27,2.35],[.17,2.1]]),M('#e9dfc9',.42),-.55,0,-.2);vase.material.side=T.DoubleSide;
+add(new T.SphereGeometry(.46,64,48),M('#d8482a',.3),.62,.46,.42);
+add(new T.CylinderGeometry(.3,.3,1.25,64),M('#2c5d4b',.22),1.28,.625,-.5);
+add(new T.CylinderGeometry(.13,.13,.34,48),M('#d9b35a',.25,.9),1.28,1.42,-.5);
+add(new T.TorusGeometry(.3,.085,32,80),M('#d9b35a',.22,.9),-.05,.087,1).rotation.x=-Math.PI/2;
+const key=new T.SpotLight('#fff1d8',260,30,.62,.75,2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=7;key.shadow.bias=-.0002;key.shadow.normalBias=.035;key.target.position.set(.2,.7,0);sc.add(key,key.target);
+const rim=new T.SpotLight('#bcd6ff',0,30,.7,.8,2);rim.position.set(2.6,3.4,-3.4);rim.target=key.target;sc.add(rim);
+const fill=new T.HemisphereLight('#dfe9e6','#6d5a45',.35);sc.add(fill);
+const P=new T.Vector3(-4,3,3);
+const sets=[{p:[-5,2.2,1.6],k:250,r:10,f:.28},{p:[2.2,4.4,-4],k:330,r:95,f:.8},{p:[.4,6.4,1.6],k:300,r:0,f:.75}];
+const V=[{c:document.getElementById('c1')},{c:document.getElementById('c2')}];
+V.forEach(o=>{o.x=o.c.getContext('2d');new IntersectionObserver(e=>o.on=e[0].isIntersecting).observe(o.c)});
+let cur={k:250,r:0,f:.35},vt=0,last=performance.now();
+const to=new T.Vector3();
+function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000);last=n;
+ const i=V[1].on&&(!V[0].on||V[1].c.getBoundingClientRect().top<innerHeight*.6)?1:0;
+ V.forEach((o,j)=>{if(!o.on)return;if(V[0].on&&V[1].on&&j!==i)return;
+  const r=o.c.getBoundingClientRect(),d=Math.min(devicePixelRatio,innerWidth<700?1.5:2),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h)return;
+  if(o.c.width!==w||o.c.height!==h){o.c.width=w;o.c.height=h}
+  R.setSize(w,h,false);cam.aspect=w/h;
+  let s;
+  if(j===0){s={k:280,r:14,f:.3};to.set(S.mx*5.4,2.6-S.my*1.7,3.1-Math.abs(S.mx)*1.2);s.k=8*Math.max(16,to.distanceToSquared(key.target.position));
+   const tall=w/h<1.05;cam.position.set(0,1.9,tall?11.4:9.6);cam.lookAt(.2,tall?2.35:1.75,0)}
+  else{if(S.play&&!still)vt+=dt;s=sets[S.ch];to.set(s.p[0]+Math.sin(vt*.5)*1.1,s.p[1]+Math.sin(vt*.37)*.3,s.p[2]);
+   cam.position.set(Math.sin(vt*.16)*1.5,1.75,w/h<1.5?8:7.1);cam.lookAt(.2,1.05,0)}
+  const e=1-Math.exp(-dt*5);P.lerp(to,e);for(const q of['k','r','f'])cur[q]+=(s[q]-cur[q])*e;
+  key.position.copy(P);key.intensity=cur.k;rim.intensity=cur.r;fill.intensity=cur.f;cam.updateProjectionMatrix();
+  R.render(sc,cam);o.x.drawImage(R.domElement,0,0)})}
+requestAnimationFrame(frame)}
+</script>
+</body>
+</html>
