@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Звірка зарплати: стара таблиця та ERP</title><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet"><style>
+:root{--ink:#25302b;--mut:#5a6660;--bg:#f1f3ee;--card:#fff;--line:#cfd6cd;--ac:#1f5f49;--bad:#a3361c;--badbg:#fae4dc;--ok:#1f5f49;--okbg:#dfeee5}
+*{box-sizing:border-box;margin:0}body{font:16px/1.55 "Golos Text",sans-serif;color:var(--ink);background:var(--bg);min-height:100dvh}
+main{max-width:1120px;margin:0 auto;padding:48px 24px 32px}h1{font-weight:700;font-size:clamp(29px,4vw,48px);line-height:1.1;letter-spacing:-.025em;max-width:20ch;text-wrap:balance}
+.lead{color:var(--mut);margin:14px 0 28px;max-width:62ch}h2{font-size:21px;font-weight:600;margin:44px 0 4px}.hint{color:var(--mut);font-size:15px;max-width:66ch;margin-bottom:14px}
+.gate{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:var(--badbg);padding:20px 24px;border-radius:10px;transition:background-color .25s}.gate.ok{background:var(--okbg)}
+.gate b{display:block;font-size:24px;line-height:1.25;font-weight:700;color:var(--bad)}.gate.ok b{color:var(--ok)}.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:600 15px "Golos Text",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer;transition:transform .15s}button:active{transform:scale(.97)}button.g{background:transparent;color:var(--ac)}button:disabled{background:#d5dad3;border-color:#d5dad3;color:#5d6862;cursor:not-allowed}:focus-visible{outline:3px solid #d08a2c;outline-offset:2px}
+.sc{overflow-x:auto;border:1px solid var(--line);background:var(--card);border-radius:10px;margin-top:20px}table{border-collapse:collapse;width:100%}td,th{padding:12px 16px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle}tr:last-child td{border-bottom:0}
+th{font-size:14px;font-weight:600;color:var(--mut)}td:first-child,th:first-child,.l{text-align:left}td:first-child{font-weight:600;white-space:nowrap}.num{white-space:nowrap}.d{font-weight:700;color:var(--bad)}.z{color:var(--ok);font-weight:600}
+.why{display:flex;justify-content:space-between;align-items:center;gap:14px}.why span{max-width:44ch}.why button{flex:none}.why+.why{margin-top:8px}
+pre{font:13.5px/1.6 "JetBrains Mono",monospace;background:#22302a;color:#e6ede8;padding:20px 22px;border-radius:10px;overflow-x:auto;margin-top:12px;tab-size:2}.tests{list-style:none;padding:0;display:grid;gap:6px}.tests li{display:flex;gap:10px}.tests b{color:var(--ok);font-weight:600;flex:none;width:72px}.tests .f b{color:var(--bad)}
+footer{margin-top:40px;color:var(--mut);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){main{padding:30px 16px}.gate{padding:18px 16px}.btns,.btns button{width:100%}.sc{border:0;background:none}thead{display:none}table,tbody{display:block}tr{display:grid;grid-template-columns:1fr 1fr 1fr;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:12px 14px;gap:4px 10px}td{display:block;padding:0;border:0;text-align:left}td:first-child,td.l{grid-column:1/-1}td.num::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut);font-weight:400}.why{flex-direction:column;align-items:stretch;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style></head><body><main>
+<h1>Коли можна вимикати стару таблицю</h1><p class="lead">Поки працівники переходять в ERP, зарплата рахується двічі. Скрипт порівнює суми по кожному й показує, звідки взялася різниця. Перемикати можна лише тоді, коли все збіглося.</p>
+<section class="gate" id="gate" aria-live="polite"><div><b id="st"></b><span id="sub"></span></div><div class="btns"><button id="go">Перейти на ERP</button><button class="g" id="rs">Спочатку</button></div></section>
+<div class="sc"><table><thead><tr><th>Працівник</th><th>Стара таблиця</th><th>ERP</th><th>Різниця</th><th class="l">Причина</th></tr></thead><tbody id="b"></tbody></table></div>
+<h2>Функція звірки</h2><p class="hint">Саме цей код зараз рахує таблицю вище. Він не торкається аркушів, тому його можна ганяти в Node.js test runner разом з вашими тестами.</p><pre id="code" tabindex="0"></pre>
+<h2>Тести</h2><p class="hint">Виконуються у браузері під час відкриття сторінки.</p><ul class="tests" id="t"></ul>
+<h2>Запуск в Apps Script</h2><p class="hint">Тригер щовечора. LockService не дає двом запускам писати одночасно, а запис одним блоком економить час виконання.</p><pre tabindex="0">function nightlyReconcile() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return;          // інший запуск ще працює
+  try {
+    const rows = reconcile(readOld_(), readMarks_(), readRates_())
+      .map(r =&gt; [r.name, r.old, r.erp, r.diff, r.issues.map(i =&gt; i.type).join(', ')]);
+    if (!rows.length) return;
+    const sh = SpreadsheetApp.getActive().getSheetByName('Звірка');
+    sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 5).clearContent();
+    sh.getRange(2, 1, rows.length, 5).setValues(rows);
+  } finally {
+    SpreadsheetApp.flush();
+    lock.releaseLock();
+  }
+}</pre>
+<footer><span>Імена, розцінки й суми тестові. Назви аркушів і функцій читання підставляються під ваш репозиторій.</span><span>DEMO · ERIKWORKK</span></footer></main>
+<script>
+function reconcile(oldRows, marks, rates) {
+  const key = r => [r.name, r.date, r.order, r.stage].join('|');
+  const group = rows => rows.reduce((m, r) => m.set(key(r), [...(m.get(key(r)) || []), r]), new Map());
+  const was = group(oldRows), now = group(marks), people = new Map();
+  for (const k of new Set([...was.keys(), ...now.keys()])) {
+    const a = was.get(k) || [], b = now.get(k) || [], r = a[0] || b[0];
+    const old = a.reduce((s, x) => s + x.sum, 0);
+    const erp = b.reduce((s, x) => s + x.qty * rates[x.stage], 0);
+    const p = people.get(r.name) || { name: r.name, old: 0, erp: 0, diff: 0, issues: [] };
+    p.old += old; p.erp += erp; p.diff = p.erp - p.old;
+    if (old !== erp) {
+      const type = !b.length ? 'немає відмітки' : !a.length ? 'зайва відмітка'
+        : b.length > a.length ? 'подвійна відмітка'
+        : b[0].qty !== a[0].qty ? 'інша кількість' : 'інша розцінка';
+      p.issues.push({ type, row: r, old, erp });
+    }
+    people.set(r.name, p);
+  }
+  return [...people.values()];
+}
+const $=i=>document.getElementById(i),R0={'Крій':45,'Друк':30,'Пошив крісла':160,'Пошив пуфа':95,'Комплектування':35},
+seed=[['Оксана М.','14.12','1042','Пошив крісла',6],['Оксана М.','15.12','1045','Пошив крісла',5],['Ірина К.','14.12','1043','Пошив пуфа',8],['Ірина К.','16.12','1047','Пошив крісла',4],['Наталя В.','15.12','1044','Пошив пуфа',10],['Сергій Д.','14.12','1042','Крій',14],['Сергій Д.','15.12','1045','Крій',12],['Андрій П.','14.12','1043','Друк',18],['Андрій П.','16.12','1047','Друк',15],['Людмила Т.','15.12','1042','Комплектування',20],['Людмила Т.','16.12','1045','Комплектування',16]].map(([name,date,order,stage,qty])=>({name,date,order,stage,qty}));
+const old=seed.map(r=>({...r,sum:r.qty*R0[r.stage]}));let marks,rates,done;
+const reset=()=>{marks=seed.filter(r=>!(r.name==='Людмила Т.'&&r.order==='1045')).map(r=>({...r}));marks.push({...seed[5]});rates={...R0,'Пошив пуфа':90};done=false};
+const n=x=>Math.abs(x).toLocaleString('uk-UA')+' грн',same=(a,b)=>['name','date','order','stage'].every(k=>a[k]===b[k]);
+const text=i=>{const r=i.row,w=`${r.stage}, замовлення ${r.order}, ${r.date}`;return i.type==='немає відмітки'?`${w}: роботу не відмічено в ERP`:i.type==='подвійна відмітка'?`${w}: етап відмічено двічі`:`${r.stage}: в ERP ${rates[r.stage]} грн, у таблиці ${i.old/r.qty} грн`};
+const label={'немає відмітки':'Додати відмітку','подвійна відмітка':'Прибрати дубль','інша розцінка':'Оновити розцінку'};
+function fix(i){if(i.type==='немає відмітки')marks.push({...i.row});else if(i.type==='подвійна відмітка')marks.splice(marks.findLastIndex(m=>same(m,i.row)),1);else rates[i.row.stage]=i.old/i.row.qty;draw()}
+function draw(){const res=reconcile(old,marks,rates),bad=res.filter(p=>p.issues.length),sum=bad.reduce((s,p)=>s+Math.abs(p.diff),0);
+$('b').replaceChildren(...res.map(p=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${p.name}</td><td class="num" data-l="Стара таблиця">${n(p.old)}</td><td class="num" data-l="ERP">${n(p.erp)}</td><td class="num ${p.diff?'d':'z'}" data-l="Різниця">${p.diff?(p.diff>0?'+':'−')+n(p.diff):'0 грн'}</td><td class="l"></td>`;const c=tr.lastChild;if(!p.issues.length)c.textContent='Збігається';p.issues.forEach(i=>{const d=document.createElement('div');d.className='why';const s=document.createElement('span');s.textContent=text(i);const b=document.createElement('button');b.className='g';b.textContent=label[i.type];b.onclick=()=>fix(i);d.append(s,b);c.append(d)});return tr}));
+$('gate').className='gate'+(bad.length?'':' ok');$('go').disabled=!!bad.length||done;
+$('st').textContent=done?'Зарплата рахується в ERP':bad.length?`Збіглося ${res.length-bad.length} з ${res.length} працівників`:`Усі ${res.length} працівників збіглися`;
+$('sub').textContent=done?'Стара таблиця лишається архівом, тільки для читання.':bad.length?`Розбіжностей на ${n(sum)}. Перехід заблоковано.`:'Можна переводити людей в ERP.'}
+$('go').onclick=()=>{done=true;draw()};$('rs').onclick=()=>{reset();draw()};
+$('code').textContent=reconcile.toString();
+const o={name:'A',date:'1',order:'1',stage:'x',qty:2,sum:20},m={name:'A',date:'1',order:'1',stage:'x',qty:2},ty=(a,b,r)=>reconcile(a,b,r)[0].issues[0]?.type;
+[['однакові дані дають нульову різницю',()=>reconcile([o],[m],{x:10})[0].diff===0&&!ty([o],[m],{x:10})],['подвійна відмітка не проходить непоміченою',()=>ty([o],[m,m],{x:10})==='подвійна відмітка'],['пропущена відмітка показана як недоплата',()=>ty([o],[],{x:10})==='немає відмітки'&&reconcile([o],[],{x:10})[0].diff===-20],['застаріла розцінка знайдена',()=>ty([o],[m],{x:9})==='інша розцінка'],['дві помилки, що гасять одна одну, все одно видно',()=>{const r=reconcile([o,{...o,order:'2'}],[m,m],{x:10})[0];return r.diff===0&&r.issues.length===2}]].forEach(([t,f])=>{const li=document.createElement('li'),ok=f();li.className=ok?'':'f';li.innerHTML=`<b>${ok?'пройдено':'помилка'}</b><span>${t}</span>`;$('t').append(li)});
+reset();draw();
+</script></body></html>
