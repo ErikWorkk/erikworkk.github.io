@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT + Bitrix24 через MCP · приклад</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:oklch(97% .008 160);--panel:oklch(99.3% .004 160);--line:oklch(90% .012 160);
+  --ink:oklch(24% .02 170);--mute:oklch(46% .02 170);--acc:oklch(52% .12 165);--acc-soft:oklch(94% .04 165);
+  --warn:oklch(62% .15 55);--code:oklch(22% .02 200);--codeink:oklch(90% .02 180);
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:Onest,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100dvh}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 20px 64px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:28px}
+h1{font-size:clamp(26px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;max-width:22ch}
+.lead{color:var(--mute);max-width:56ch;margin-top:10px}
+.tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:600;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.grid>*,.card,.chat{min-width:0}
+@media(max-width:520px){table{font-size:13px}th,td{padding:6px 6px}.m{max-width:96%}}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-height:640px}
+.bar{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
+.bar small{font-weight:500;color:var(--mute);margin-left:auto;font-size:13px}
+.msgs{padding:20px 18px;display:flex;flex-direction:column;gap:14px;flex:1}
+.m{max-width:88%;opacity:0;transform:translateY(14px);transition:opacity .28s cubic-bezier(.16,1,.3,1),transform .28s cubic-bezier(.16,1,.3,1)}
+.m.on{opacity:1;transform:none}
+.u{align-self:flex-end;background:var(--ink);color:oklch(97% .01 160);padding:10px 14px;border-radius:16px 16px 4px 16px}
+.a{align-self:flex-start;padding:2px 0}
+.a p+p{margin-top:6px}
+.tool{display:inline-flex;align-items:center;gap:8px;font:500 12.5px/1.3 'JetBrains Mono',monospace;background:var(--acc-soft);color:oklch(36% .09 165);padding:6px 10px;border-radius:8px;margin-bottom:8px}
+.tool i{width:6px;height:6px;border-radius:50%;background:var(--acc);font-style:normal}
+table{border-collapse:collapse;font-size:14px;margin-top:8px;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mute);font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.late{color:var(--warn);font-weight:600}
+.bars{display:grid;gap:8px;margin-top:10px}
+.br{display:grid;grid-template-columns:90px 1fr 74px;gap:10px;align-items:center;font-size:14px}
+.br span:nth-child(2){height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.br b{display:block;height:100%;background:var(--acc);border-radius:5px;transform-origin:left;transform:scaleX(0);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.m.on .br b{transform:scaleX(var(--w))}
+.br em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.ok{display:inline-block;margin-top:6px;font-size:13px;color:oklch(40% .1 165);font-weight:600}
+.composer{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line)}
+.composer div{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--mute);font-size:14px}
+button{font:600 14px Onest,sans-serif;border:0;border-radius:12px;padding:10px 16px;background:var(--acc);color:#fff;cursor:pointer;min-height:44px;transition:transform .15s}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid oklch(70% .12 165);outline-offset:2px}
+@media(hover:hover){button:hover{background:oklch(46% .12 165)}}
+aside{display:grid;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{font-size:17px;letter-spacing:-.01em;margin-bottom:12px}
+.flow{display:grid;gap:8px;font-size:14px}
+.node{display:flex;gap:10px;align-items:flex-start}
+.node b{flex:none;width:26px;height:26px;border-radius:8px;background:var(--acc-soft);color:oklch(36% .09 165);display:grid;place-items:center;font-size:13px}
+.node.s2 b{background:oklch(95% .04 60);color:oklch(45% .12 55)}
+.node span small{display:block;color:var(--mute);font-size:13px}
+pre{background:var(--code);color:var(--codeink);border-radius:12px;padding:16px;overflow-x:auto;font:400 12.5px/1.6 'JetBrains Mono',monospace}
+pre .k{color:oklch(78% .12 165)} pre .s{color:oklch(82% .1 80)} pre .c{color:oklch(60% .02 200)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.demo{position:fixed;right:12px;bottom:10px;font:500 10px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--mute);background:var(--panel);padding:5px 8px;border-radius:6px;border:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.m,.br b{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="tag">Приклад під задачу · concept</div>
+    <h1>Bitrix24 у вашому ChatGPT звичайними запитами</h1>
+    <p class="lead">Так виглядатиме робота з CRM після підключення MCP-сервера як конектора: ChatGPT сам викликає потрібні методи Bitrix24, показує дані й виконує дії. Дані нижче тестові.</p>
+  </div>
+  <button id="replay" type="button">Програти діалог ще раз</button>
+</header>
+
+<div class="grid">
+  <section class="chat" aria-label="Приклад діалогу">
+    <div class="bar"><span class="dot"></span>ChatGPT · конектор «Bitrix24 CRM»<small>MCP · 14 інструментів</small></div>
+    <div class="msgs" id="msgs">
+      <div class="m u">Які дзвінки менеджери пропустили цього тижня?</div>
+      <div class="m a">
+        <div class="tool"><i></i>crm.activity.list · дзвінки, термін &lt; сьогодні, не виконано</div>
+        <p>Знайшов 3 прострочені дзвінки:</p>
+        <table><thead><tr><th>Угода</th><th>Менеджер</th><th>Термін</th></tr></thead>
+        <tbody><tr><td>Салон «Мія», 48 000 грн</td><td>Олена К.</td><td class="late">пн 10:00</td></tr>
+        <tr><td>Клініка «Дента+», 22 500 грн</td><td>Ігор С.</td><td class="late">вт 15:30</td></tr>
+        <tr><td>ФОП Савчук, 9 800 грн</td><td>Олена К.</td><td class="late">ср 12:00</td></tr></tbody></table>
+      </div>
+      <div class="m u">Постав Олені задачу передзвонити «Мії» до 12:00 завтра і напиши їй у чат, чому дзвінок зірвався.</div>
+      <div class="m a">
+        <div class="tool"><i></i>tasks.task.add · im.message.add</div>
+        <p>Задачу «Передзвонити: Салон „Мія“» створено, відповідальна Олена К., дедлайн завтра 12:00.</p>
+        <p>Олені в чат Bitrix24 пішло: «Олено, дзвінок салону „Мія“ від понеділка не виконано. Що завадило? Задача на завтра до 12:00 вже стоїть.»</p>
+        <span class="ok">Відповідь Олени підтягну, щойно вона напише</span>
+      </div>
+      <div class="m u">Продажі за листопад по менеджерах</div>
+      <div class="m a">
+        <div class="tool"><i></i>crm.deal.list · STAGE = WON, листопад 2026</div>
+        <p>Закрито 31 угоду на 612 400 грн:</p>
+        <div class="bars">
+          <div class="br"><span>Олена К.</span><span><b style="--w:1"></b></span><em>248 300</em></div>
+          <div class="br"><span>Ігор С.</span><span><b style="--w:.78"></b></span><em>193 600</em></div>
+          <div class="br"><span>Марта Л.</span><span><b style="--w:.69"></b></span><em>170 500</em></div>
+        </div>
+        <p style="margin-top:10px">У воронці ще 14 активних угод на 391 000 грн, з них 5 без дій понад 7 днів.</p>
+      </div>
+    </div>
+    <div class="composer"><div>Запитайте про угоди, задачі, звіти…</div></div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Як це влаштовано</h2>
+      <div class="flow">
+        <div class="node"><b>1</b><span>Ваш акаунт ChatGPT<small>конектор у режимі розробника (Plus / Pro / Business)</small></span></div>
+        <div class="node"><b>2</b><span>MCP-сервер на Node.js<small>на вашому VPS, HTTPS, доступ за токеном</small></span></div>
+        <div class="node"><b>3</b><span>Bitrix24 REST<small>вхідний вебхук з правами crm, tasks, im</small></span></div>
+        <div class="node s2"><b>+</b><span>Етап 2: фоновий агент<small>за розкладом перевіряє дедлайни й пропущені дзвінки, шле звіти через OpenAI API</small></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Один інструмент сервера</h2>
+<pre><span class="k">server</span>.tool(<span class="s">"create_task"</span>,
+  <span class="s">"Створити задачу співробітнику"</span>,
+  { title: z.string(), responsibleId: z.number(),
+    deadline: z.string().describe(<span class="s">"ISO-дата"</span>) },
+  <span class="k">async</span> ({ title, responsibleId, deadline }) =&gt; {
+    <span class="k">const</span> r = <span class="k">await</span> b24(<span class="s">"tasks.task.add"</span>, {
+      fields: { TITLE: title,
+        RESPONSIBLE_ID: responsibleId, DEADLINE: deadline }
+    });
+    <span class="k">return</span> { content: [{ type: <span class="s">"text"</span>,
+      text: <span class="s">`Задача #${r.task.id} створена`</span> }] };
+  });
+<span class="c">// b24() = fetch на вебхук Bitrix24 з чергою,
+// щоб не впертися в ліміт 2 запити/сек</span></pre>
+      <p class="note">Так само описуються угоди, ліди, контакти, воронки, коментарі, статистика і повідомлення в чат. Додати новий сервіс = додати ще один набір інструментів.</p>
+    </div>
+  </aside>
+</div>
+</div>
+<div class="demo">DEMO · ERIKWORKK</div>
+<script>
+const ms=[...document.querySelectorAll('.m')];
+let timers=[];
+function play(){timers.forEach(clearTimeout);timers=[];ms.forEach(m=>m.classList.remove('on'));
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ms.forEach((m,i)=>timers.push(setTimeout(()=>m.classList.add('on'),rm?0:300+i*900)));}
+document.getElementById('replay').addEventListener('click',play);play();
+</script>
+</body>
+</html>
