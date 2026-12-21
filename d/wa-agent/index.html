@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ИИ-консультант для WhatsApp · пример</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:oklch(96.5% .006 150);--panel:oklch(99.4% .003 150);--line:oklch(89% .012 150);
+  --ink:oklch(23% .02 160);--mute:oklch(47% .02 160);
+  --acc:oklch(55% .13 150);--acc-soft:oklch(94% .045 150);
+  --chatbg:oklch(93.5% .018 95);--in:oklch(99.5% 0 0);--out:oklch(91% .07 145);
+  --warn:oklch(60% .15 55);--warn-soft:oklch(95% .04 70);
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:Onest,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100dvh}
+.wrap{max-width:1200px;margin:0 auto;padding:32px 16px 64px}
+header{margin-bottom:26px}
+.tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:600;margin-bottom:10px}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.1;letter-spacing:-.02em;max-width:24ch}
+.lead{color:var(--mute);max-width:62ch;margin-top:10px}
+.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+.grid>*{min-width:0}
+.phone{background:var(--chatbg);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;height:680px;box-shadow:0 18px 40px -28px oklch(30% .05 150/.5)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:oklch(42% .08 160);color:#fff}
+.ava{width:36px;height:36px;border-radius:50%;background:oklch(80% .08 150);display:grid;place-items:center;font-weight:700;color:oklch(30% .06 160)}
+.top b{display:block;font-size:15px}.top small{font-size:12px;opacity:.8}
+.msgs{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.m{max-width:84%;padding:8px 11px 6px;border-radius:12px;font-size:14.5px;box-shadow:0 1px 1px oklch(30% .02 150/.12);opacity:0;transform:translateY(10px);transition:opacity .25s cubic-bezier(.16,1,.3,1),transform .25s cubic-bezier(.16,1,.3,1)}
+.m.on{opacity:1;transform:none}
+.c{align-self:flex-start;background:var(--in);border-top-left-radius:4px}
+.b{align-self:flex-end;background:var(--out);border-top-right-radius:4px}
+.m time{display:block;text-align:right;font-size:11px;color:var(--mute);margin-top:2px}
+.sys{align-self:center;font:500 12px/1.3 'JetBrains Mono',monospace;background:var(--acc-soft);color:oklch(35% .09 150);padding:5px 10px;border-radius:8px;max-width:92%;text-align:center}
+.sys.w{background:var(--warn-soft);color:oklch(42% .12 55)}
+.typing{align-self:flex-end;background:var(--out);border-radius:12px;padding:10px 14px;display:none;gap:4px}
+.typing.on{display:flex}
+.typing i{width:6px;height:6px;border-radius:50%;background:oklch(45% .06 150);animation:t 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes t{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.ctrl{display:flex;gap:8px;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line)}
+button{font:600 14px Onest,sans-serif;border:0;border-radius:12px;padding:10px 16px;background:var(--acc);color:#fff;cursor:pointer;min-height:44px;flex:1;transition:transform .15s,background .15s}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);flex:0 0 auto}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid oklch(72% .12 150);outline-offset:2px}
+@media(hover:hover){button:hover{background:oklch(48% .13 150)}button.ghost:hover{background:var(--acc-soft)}}
+aside{display:grid;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{font-size:17px;letter-spacing:-.01em;margin-bottom:12px}
+.kb{display:grid;gap:8px}
+.kb div{display:flex;gap:10px;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);transition:background .3s,border-color .3s}
+.kb div.hit{background:var(--acc-soft);border-color:oklch(75% .08 150)}
+.kb span{font:500 12px 'JetBrains Mono',monospace;color:var(--mute);min-width:58px}
+.rules{display:grid;gap:8px;font-size:14px;padding-left:18px}
+table{border-collapse:collapse;font-size:13.5px;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;color:var(--mute);font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+tr.new td{animation:hl 1.6s ease}
+@keyframes hl{from{background:var(--acc-soft)}to{background:transparent}}
+.tw{overflow-x:auto}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.mark{position:fixed;right:12px;bottom:10px;font:500 11px 'JetBrains Mono',monospace;color:var(--mute);opacity:.75;letter-spacing:.06em}
+@media(prefers-reduced-motion:reduce){.m{transition:none}.typing i{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">Пример под задачу · concept</div>
+    <h1>ИИ-консультант в WhatsApp: ведёт диалог, отрабатывает возражения, передаёт тёплого клиента менеджеру</h1>
+    <p class="lead">Бизнес для примера условный (кухни на заказ), в работе подставим ваши материалы. Нажмите «Следующее сообщение» или «Весь диалог»: справа видно, на какие факты из базы знаний опирается агент и что попадает в таблицу заявок.</p>
+  </header>
+  <div class="grid">
+    <div class="phone">
+      <div class="top"><div class="ava">К</div><div><b>Кухни «Дуб и Камень»</b><small>ИИ-консультант · отвечает сразу</small></div></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="ctrl"><button id="next">Следующее сообщение</button><button class="ghost" id="all">Весь диалог</button><button class="ghost" id="rst" aria-label="Сначала">↺</button></div>
+    </div>
+    <aside>
+      <div class="card">
+        <h2>База знаний (из ваших материалов)</h2>
+        <div class="kb" id="kb">
+          <div data-k="price"><span>цены</span>Прямая кухня 3 м — от 92 000 грн, угловая — от 118 000 грн</div>
+          <div data-k="terms"><span>сроки</span>Изготовление 21–28 дней, замер бесплатно по Киеву</div>
+          <div data-k="pay"><span>оплата</span>50% предоплата, 50% после монтажа; рассрочка 0% на 6 мес.</div>
+          <div data-k="vs"><span>отличия</span>Своё производство, фасады МДФ 19 мм, фурнитура Blum, гарантия 5 лет</div>
+          <div data-k="case"><span>кейсы</span>Фото 40+ кухонь в ЖК Киева, отзывы в Google 4.8</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Правила агента</h2>
+        <ol class="rules">
+          <li>Отвечает только по базе знаний, цены не выдумывает.</li>
+          <li>На возражение «дорого» — не скидка, а ценность + рассрочка.</li>
+          <li>Клиент готов (просит замер, звонок, договор) → передача менеджеру.</li>
+          <li>Вопрос вне базы → «уточню у менеджера», а не догадка.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Google Таблица «Заявки»</h2>
+        <div class="tw"><table><thead><tr><th>Время</th><th>Клиент</th><th>Интерес</th><th>Статус</th></tr></thead><tbody id="tb"><tr><td>14:02</td><td>+380 67 … 18</td><td>Шкаф-купе</td><td>Менеджер</td></tr></tbody></table></div>
+        <p class="note">Менеджер получает уведомление с кратким резюме диалога, чтобы не перечитывать переписку.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="mark">DEMO · ERIKWORKK</div>
+<script>
+const S=[
+ {c:'Здравствуйте, сколько стоит кухня? Нужна угловая, примерно 3,5 метра'},
+ {b:'Здравствуйте! Угловая кухня у нас начинается от 118 000 грн, итог зависит от фасадов и техники. Для 3,5 м чаще выходит 125–140 тыс. Подскажите, у вас уже есть план помещения или фото?',k:'price'},
+ {c:'Фото есть. Но 130 тысяч дороговато, на рынке видел за 80'},
+ {sys:'возражение: цена → ценность + рассрочка'},
+ {b:'Понимаю. Разница обычно в материалах: у нас фасады МДФ 19 мм и фурнитура Blum, плюс гарантия 5 лет, поэтому кухня не «поплывёт» через пару лет. Если удобнее платить частями, есть рассрочка 0% на 6 месяцев, это около 21 000 грн в месяц.',k:'vs,pay'},
+ {c:'А по срокам? Нам до конца февраля надо'},
+ {b:'Изготовление 21–28 дней после замера, так что к концу февраля успеваем с запасом. Замер по Киеву бесплатный. Записать вас на замер на этой неделе?',k:'terms'},
+ {c:'Давайте, лучше в четверг после 18'},
+ {sys:'клиент готов → передача менеджеру',w:1},
+ {b:'Отлично, передаю менеджеру Ирине: она подтвердит время замера на четверг после 18:00 и пришлёт фото похожих угловых кухонь. Пришлите, пожалуйста, фото кухни сюда, чтобы замерщик подготовился.',k:'case',row:['16:24','+380 50 … 41','Угловая 3,5 м, рассрочка','Замер чт 18+']}
+];
+const box=document.getElementById('msgs'),tb=document.getElementById('tb');let i=0,busy=false;
+const now=()=>{const d=new Date(2026,11,21,16,18+i);return d.toTimeString().slice(0,5)};
+function hl(k){document.querySelectorAll('.kb div').forEach(d=>d.classList.toggle('hit',!!k&&k.split(',').includes(d.dataset.k)))}
+function add(s){
+  const el=document.createElement('div');
+  if(s.sys){el.className='sys'+(s.w?' w':'');el.textContent=s.sys}
+  else{el.className='m '+(s.c?'c':'b');el.innerHTML='';el.append(s.c||s.b);const t=document.createElement('time');t.textContent=now();el.append(t)}
+  box.append(el);requestAnimationFrame(()=>el.classList.add('on'));box.scrollTop=box.scrollHeight;
+  hl(s.k||'');
+  if(s.row){const tr=document.createElement('tr');tr.className='new';s.row.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});tb.prepend(tr)}
+}
+function step(fast){
+  if(busy||i>=S.length)return Promise.resolve();
+  const s=S[i];
+  if(s.b&&!fast){busy=true;const ty=document.createElement('div');ty.className='typing on';ty.innerHTML='<i></i><i></i><i></i>';box.append(ty);box.scrollTop=box.scrollHeight;
+    return new Promise(r=>setTimeout(()=>{ty.remove();add(s);i++;busy=false;r()},700))}
+  add(s);i++;return Promise.resolve();
+}
+document.getElementById('next').onclick=()=>step();
+document.getElementById('all').onclick=async()=>{while(i<S.length){await step();await new Promise(r=>setTimeout(r,450))}};
+document.getElementById('rst').onclick=()=>{if(busy)return;box.innerHTML='';i=0;hl('');tb.querySelectorAll('tr.new').forEach(r=>r.remove());step();};
+step();
+</script>
+</body>
+</html>
