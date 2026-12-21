@@ -1,0 +1,44 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Аппарат для попкорна, 3D-модель под печать (концепт)</title><meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Rubik:wght@600&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+:root{--bg:#f3ece0;--bg2:#fbf7f0;--ink:#2a1d17;--mut:#6b5a50;--line:#dccfbd;--acc:#c41e1e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Golos Text",sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);min-height:100dvh}
+.stage{position:relative;background:radial-gradient(90% 70% at 50% 45%,#fffaf1,#e9dcc6);min-height:560px}
+model-viewer{position:absolute;inset:0;width:100%;height:100%;--poster-color:transparent;background:transparent}
+.tag{position:absolute;right:20px;bottom:16px;font-size:12px;letter-spacing:.08em;color:var(--mut);pointer-events:none}
+.hint{position:absolute;left:20px;bottom:16px;font-size:14px;color:var(--mut);pointer-events:none}
+.dot{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);background:var(--bg2);color:var(--ink);font:600 14px/1 "Golos Text";cursor:pointer;padding:0;transition:background .15s,color .15s,opacity .2s;position:relative}
+.dot::after{content:"";position:absolute;inset:-8px}
+.dot:not([data-visible]){opacity:0;pointer-events:none}.dot.on{background:var(--acc);border-color:var(--acc);color:#fff}
+aside{background:var(--bg2);padding:48px 44px;display:flex;flex-direction:column;gap:26px;justify-content:center}
+h1{font:600 clamp(28px,2.8vw,38px)/1.15 Rubik,sans-serif;margin:0;letter-spacing:-.01em}p{margin:0;color:var(--mut);max-width:52ch}
+h2{font:600 16px/1.3 "Golos Text";margin:0 0 6px}
+ol{list-style:none;margin:0;padding:0}ol button{display:grid;grid-template-columns:28px 1fr;width:100%;text-align:left;gap:4px;align-items:start;min-height:44px;background:none;border:0;border-top:1px solid var(--line);font:400 15px/1.4 "Golos Text";color:var(--ink);cursor:pointer;padding:9px 0}
+ol b{font-weight:600}ol small{display:block;color:var(--mut);font-size:14px}ol button.on b{color:var(--acc)}
+button:active{transform:scale(.98)}button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.dl{color:var(--ink);font-weight:600;text-underline-offset:4px}
+@media(hover:hover){ol button:hover b{color:var(--acc)}}
+@media(max-width:900px){main{grid-template-columns:1fr}.stage{min-height:0;height:56dvh}aside{padding:28px 16px 48px}.hint,.tag{bottom:10px}.hint{left:16px}.tag{right:16px}}
+</style></head><body><main>
+<div class="stage"><model-viewer id="mv" src="model.glb" alt="3D-модель игрушечного аппарата для попкорна: прозрачная чаша, заслонка с рычагом, лоток и стаканчик" environment-image="studio.hdr" tone-mapping="aces" exposure="1" shadow-intensity="1" shadow-softness=".8" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="14deg" interaction-prompt="none" camera-orbit="-28deg 66deg 470mm" min-camera-orbit="auto auto 180mm" max-camera-orbit="auto auto 650mm" field-of-view="30deg">
+</model-viewer><div class="hint">Крутите и приближайте</div><div class="tag">DEMO · ERIKWORKK</div></div>
+<aside><div><h1>Аппарат для попкорна, детали под 3D-печать</h1><p style="margin-top:14px">Это концепт: показываю, как будет устроен механизм и в каком виде отдам модель. Размеры, форму чаши и рычаг подгоню под ваш пример и ваш принтер.</p></div>
+<div><h2>Как работает и как печатается</h2><ol id="list"></ol></div>
+<a class="dl" href="model.stl" download>Скачать STL этого примера</a></aside></main>
+<script>
+const mv=document.getElementById('mv');
+const S=[['Чаша-бункер','Ø 84 мм, стенка 2,5 мм, печатается вверх дном без поддержек','0 0.122 0.042','0 0 1','-15deg 55deg 470mm'],
+['Заслонка','ездит в пазу корпуса, зазор 0,35 мм, ход 16 мм: отверстие совмещается с горлом чаши','0 0.0705 0.029','0 0 1','-8deg 58deg 330mm'],
+['Рычаг','на оси Ø 8 мм, опускаете его и заслонка открывается','0.038 0.106 0.006','1 0 0','55deg 70deg 380mm'],
+['Лоток','уклон 25°, бортики 4 мм, попкорн скатывается сам','0 0.035 0.045','0 0 1','-35deg 72deg 330mm'],
+['Стаканчик и попкорн','отдельные детали, попкорн печатается пачкой на одном столе','0 0.02 0.076','0 0 1','-20deg 60deg 330mm']];
+const list=document.getElementById('list'),spots=[];
+function pick(i){[...list.querySelectorAll('button')].forEach((b,k)=>b.classList.toggle('on',k==i));spots.forEach((b,k)=>b.classList.toggle('on',k==i));mv.autoRotate=false;mv.resetTurntableRotation(0);mv.cameraOrbit=S[i][4]}
+S.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button"><b>${i+1}</b><span><b>${s[0]}</b><small>${s[1]}</small></span></button>`;li.firstChild.onclick=()=>pick(i);list.append(li);
+const d=document.createElement('button');d.className='dot';d.type='button';d.slot='hotspot-'+i;d.dataset.position=s[2];d.dataset.normal=s[3];d.dataset.visibilityAttribute='visible';d.textContent=i+1;d.setAttribute('aria-label',s[0]);d.onclick=()=>pick(i);mv.append(d);spots.push(d)});
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)mv.autoRotate=false;
+</script></body></html>
