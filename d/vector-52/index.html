@@ -1,42 +1,258 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>«5» з мереживом у кривих · demo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>52 · FRIENDLY · MVP — принт у кривих · concept</title>
+<meta name="description" content="Концепт векторизації принта для футболки: цифри 52 з мереживом і прапором, FRIENDLY по дузі, MVP з потертістю. SVG, PDF, EPS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f0f10;--card:#18181a;--line:#2a2a2e;--tx:#eceae4;--mut:#9a978f;--acc:#c8102e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Inter,system-ui,sans-serif}
-.wrap{max-width:1120px;margin:0 auto;padding:32px 16px 56px}
-h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
-.lead{color:var(--mut);margin:0 0 28px;max-width:720px}
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.art{display:flex;align-items:center;justify-content:center;background:#111;border-radius:10px;padding:20px;min-height:420px}
-.art img{width:100%;max-width:420px;height:auto}
-.zoom{position:relative;overflow:hidden;border-radius:10px;background:#111;aspect-ratio:1/1}
-.zoom img{position:absolute;width:420%;left:-8%;top:-6%}
-h2{font-size:15px;text-transform:none;margin:0 0 10px;font-weight:600}
-ul{margin:0;padding-left:18px;color:var(--mut)}li{margin:4px 0}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.btn{display:inline-block;padding:10px 14px;border-radius:9px;border:1px solid var(--line);color:var(--tx);text-decoration:none;font-weight:600;font-size:14px}
-.btn:hover{border-color:var(--acc)}
-.cap{font-size:13px;color:var(--mut);margin-top:8px}
-.mark{position:fixed;right:10px;bottom:8px;font-size:11px;letter-spacing:.08em;color:#6c6a65}
-@media(max-width:820px){.grid{grid-template-columns:1fr}.art{min-height:0}}
-</style></head><body><div class="wrap">
-<h1>Цифра «5» з мереживною рамкою — у кривих</h1>
-<p class="lead">Перший шматок принта «52» для футболки: прапор трьома плашковими кольорами, мереживо по внутрішньому краю і зубчаста біла обводка. Усе зібрано з векторних контурів, без растру. Концепт, щоб оцінити підхід до мережива.</p>
-<div class="grid">
-<div class="card"><div class="art"><img src="digit-5.svg" alt="Цифра 5 з мереживом у кольорах прапора, вектор"></div>
-<div class="btns"><a class="btn" href="digit-5.svg" download>Завантажити SVG</a><a class="btn" href="digit-5.pdf" download>Завантажити PDF</a></div>
-<p class="cap">SVG і PDF CorelDRAW відкриває одразу в кривих, кольори окремими об'єктами.</p></div>
-<div style="display:grid;gap:20px;align-content:start">
-<div class="card"><h2>Збільшення кута ×4</h2><div class="zoom"><img src="digit-5.svg" alt="Збільшений кут мережива"></div>
-<p class="cap">Мереживо одним контуром з отворами: кожен зубчик однаковий, нічого не «пливе» при збільшенні.</p></div>
-<div class="card"><h2>Що врахував для друку на тканині</h2><ul>
-<li>Отвори мережива від ~1,5 мм при висоті цифри 25 см: не забиваються фарбою.</li>
-<li>Перемички між отворами не тонші за 0,5 мм.</li>
-<li>4 кольори: зелений, білий, червоний, білий контур. Легко звести під шовкографію.</li>
-<li>У повній роботі: «2», герб з орлом, кактус, «FRIENDLY» по дузі і «MVP» з потертістю.</li>
-</ul></div></div></div></div>
+:root{
+  --bg:#141312;--bg2:#1b1a18;--line:#2c2a27;--tx:#f1eee8;--mut:#a9a49a;--dim:#77726a;
+  --red:#d2203a;--green:#16824a;--paper:#f4f1ea;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Onest,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
+h1,h2{font-family:Oswald,Impact,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.02;margin:0;text-transform:uppercase}
+h1{font-size:clamp(44px,7vw,92px)}
+h1 .r{color:var(--red)}
+h2{font-size:clamp(32px,4.4vw,56px)}
+p{margin:0}
+.muted{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--line);color:var(--tx);background:transparent;cursor:pointer;transition:transform .15s var(--ease),background .2s,border-color .2s}
+.btn.primary{background:var(--paper);color:#141312;border-color:var(--paper)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media (hover:hover){.btn:hover{border-color:var(--mut)}.btn.primary:hover{background:#fff}}
+
+/* hero */
+.hero{min-height:100dvh;display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;padding:48px 0 64px}
+.hero-copy{display:grid;gap:22px;align-content:center}
+.hero-copy .lead{font-size:18px;color:var(--mut);max-width:52ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mut);padding-top:6px}
+.facts b{color:var(--tx);font-weight:700}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.tee{position:relative;width:100%;max-width:600px;justify-self:center;aspect-ratio:1000/1100;touch-action:pan-y}
+.tee svg{position:absolute;inset:0;width:100%;height:100%}
+.tee .print{position:absolute;left:32.5%;top:18%;width:35%;height:auto;cursor:zoom-in;filter:drop-shadow(0 0 .5px rgba(0,0,0,.4))}
+.lens{position:absolute;width:210px;height:210px;border-radius:50%;overflow:hidden;pointer-events:none;border:2px solid var(--paper);box-shadow:0 18px 50px rgba(0,0,0,.6);background:#121110;opacity:0;transform:scale(.85);transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:3}
+.lens.on{opacity:1;transform:scale(1)}
+.lens img{position:absolute;max-width:none}
+.lens-hint{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);font-size:13px;color:var(--dim);white-space:nowrap}
+
+section{padding:96px 0;border-top:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px;align-items:end;margin-bottom:40px}
+.sec-head p{max-width:60ch}
+
+/* plates */
+.plates{display:grid;grid-template-columns:260px 1fr;gap:32px;align-items:start}
+.chips{display:grid;gap:8px}
+.chip{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx);font:500 15px/1.3 Onest,sans-serif;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
+.chip .sw{width:18px;height:18px;border-radius:5px;flex:none;border:1px solid rgba(255,255,255,.25)}
+.chip small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}
+.chip[aria-pressed=true]{border-color:var(--paper);background:var(--bg2)}
+@media (hover:hover){.chip:hover{border-color:var(--mut)}}
+.stage{background:#0f0e0d;border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,36px);position:relative}
+.stage svg{width:100%;height:auto;display:block}
+.stage g{transition:opacity .25s var(--ease)}
+.stage.solo g.off{opacity:.06}
+.stage-note{margin-top:14px;font-size:14px;color:var(--mut);min-height:2.6em}
+
+/* compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#141414}
+.panel .view{position:relative;aspect-ratio:5/4;overflow:hidden}
+.panel .view img{position:absolute;display:block;max-width:none}
+.panel .cap{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border-top:1px solid var(--line);font-size:14px;background:var(--bg)}
+.panel .cap b{font-weight:700}
+.bad b{color:#ff8a8a}.good b{color:#8fe3b0}
+.compare-list{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px;font-size:15px;color:var(--mut)}
+.compare-list strong{display:block;color:var(--tx);font-size:16px;margin-bottom:4px}
+
+/* elements */
+.els{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto auto;gap:20px}
+.el{border:1px solid var(--line);border-radius:18px;background:#0f0e0d;padding:28px;display:grid;gap:18px;align-content:space-between}
+.el.big{grid-row:span 2}
+.el img{width:100%;height:auto;display:block}
+.el .meta{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.el .meta b{color:var(--tx)}
+
+/* files */
+.files{width:100%;border-collapse:collapse;font-size:15px}
+.files td{padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.files td:first-child{padding-left:0;font-weight:700}
+.files td.mut{color:var(--mut)}
+.files td:last-child{text-align:right;padding-right:0;white-space:nowrap}
+.files a{display:inline-flex;min-height:40px;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:14px;margin-left:6px}
+@media (hover:hover){.files a:hover{border-color:var(--mut)}}
+.note{margin-top:28px;font-size:14px;color:var(--dim);max-width:80ch}
+
+footer{padding:40px 0 64px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+.mark{position:fixed;right:12px;bottom:10px;font-size:11px;letter-spacing:.12em;color:#6f6a62;z-index:5;pointer-events:none}
+
+.rv{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;min-height:auto;padding-top:32px;gap:24px}
+  .sec-head{grid-template-columns:1fr}
+  .plates{grid-template-columns:1fr}
+  .chips{grid-template-columns:1fr 1fr}
+  .compare{grid-template-columns:1fr}
+  .compare-list{grid-template-columns:1fr}
+  .els{grid-template-columns:1fr}
+  .el.big{grid-row:auto}
+  section{padding:64px 0}
+  .files td:nth-child(2){display:none}
+}
+@media (max-width:420px){.chips{grid-template-columns:1fr}.lens{width:170px;height:170px}.files a{padding:0 10px;margin-left:2px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="hero-copy">
+    <span class="tag"><i></i>Concept · вектор під друк на футболці</span>
+    <h1>52 <span class="r">·</span> FRIENDLY <span class="r">·</span> MVP<br>у кривих</h1>
+    <p class="lead">Увесь принт зібраний з векторних контурів: цифри з мереживом і прапором, герб, кактус, напис по дузі і потертий «MVP». Наведіть на футболку: лупа показує, що навіть дрібні отвори мережива лишаються рівними при будь-якому збільшенні.</p>
+    <div class="facts"><span><b>0</b> растрових картинок</span><span><b>4</b> плашкові кольори + герб</span><span><b>SVG · PDF · EPS</b></span></div>
+    <div class="cta"><a class="btn primary" href="print-full.pdf" download>Завантажити PDF</a><a class="btn" href="#plates">Кольори окремо ↓</a></div>
+  </div>
+  <div class="tee" id="tee">
+    <svg viewBox="0 0 1000 1100" aria-hidden="true">
+      <defs>
+        <linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#0d0d0e"/><stop offset=".5" stop-color="#1c1c1e"/><stop offset="1" stop-color="#0c0c0d"/></linearGradient>
+        <linearGradient id="tv" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+      </defs>
+      <path fill="url(#tg)" d="M392 58 C420 92 580 92 608 58 L742 96 C800 116 860 168 948 300 L846 410 C820 380 790 356 760 340 L770 1056 C620 1078 380 1078 230 1056 L240 340 C210 356 180 380 154 410 L52 300 C140 168 200 116 258 96 Z"/>
+      <path fill="url(#tv)" d="M392 58 C420 92 580 92 608 58 L742 96 C800 116 860 168 948 300 L846 410 C820 380 790 356 760 340 L770 1056 C620 1078 380 1078 230 1056 L240 340 C210 356 180 380 154 410 L52 300 C140 168 200 116 258 96 Z"/>
+      <path fill="none" stroke="#2a2a2c" stroke-width="10" d="M392 58 C420 104 580 104 608 58"/>
+      <path fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3" d="M240 340 C246 300 250 240 258 150 M760 340 C754 300 750 240 742 150"/>
+    </svg>
+    <img class="print" id="print" src="print-full.svg" alt="Принт FRIENDLY 52 MVP на чорній футболці, вектор" width="952" height="1127">
+    <div class="lens" id="lens"><img id="lensImg" src="print-full.svg" alt=""></div>
+    <span class="lens-hint" id="hint">наведіть або торкніться принта</span>
+  </div>
+</header>
+
+<section id="plates">
+  <div class="sec-head rv">
+    <h2>Кожен колір окремим шаром</h2>
+    <p class="muted">Для шовкографії кожен колір друкується своєю сіткою, для DTF шари просто зливаються. Натисніть колір, щоб побачити, що піде на окрему плівку.</p>
+  </div>
+  <div class="plates rv">
+    <div class="chips" role="group" aria-label="Шари принта">
+      <button class="chip" aria-pressed="true" data-l="all"><span class="sw" style="background:conic-gradient(#0b6b3a 0 33%,#fff 0 66%,#c8102e 0)"></span><span>Усі шари<small>як буде на футболці</small></span></button>
+      <button class="chip" aria-pressed="false" data-l="plate-green"><span class="sw" style="background:#0b6b3a"></span><span>Зелений<small>ліва смуга прапора</small></span></button>
+      <button class="chip" aria-pressed="false" data-l="plate-red"><span class="sw" style="background:#c8102e"></span><span>Червоний<small>права смуга прапора</small></span></button>
+      <button class="chip" aria-pressed="false" data-l="plate-white"><span class="sw" style="background:#fff"></span><span>Білий<small>середня смуга</small></span></button>
+      <button class="chip" aria-pressed="false" data-l="plate-lace"><span class="sw" style="background:repeating-radial-gradient(circle,#fff 0 2px,#444 2px 4px)"></span><span>Мереживо<small>один контур, 2000+ отворів</small></span></button>
+      <button class="chip" aria-pressed="false" data-l="arms cactus"><span class="sw" style="background:linear-gradient(135deg,#8f4620,#fcca3e,#1f7a45)"></span><span>Герб і кактус<small>повнокольорові вставки</small></span></button>
+    </div>
+    <div>
+      <div class="stage" id="stage"><div id="svgHost" style="aspect-ratio:952/648"></div></div>
+      <p class="stage-note" id="note">Усі шари разом. Біла підкладка під кольорами не потрібна для DTF, для шовкографії додам її окремим шаром.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head rv">
+    <h2>Вручну vs автотрасування</h2>
+    <p class="muted">Той самий кут мережива. Зліва так виходить, якщо прогнати фото через автоматичне трасування: ромби стають плямами, пелюстки зникають, зубці «пливуть». Справа контур, побудований вручну.</p>
+  </div>
+  <div class="compare rv">
+    <figure class="panel bad" style="margin:0"><div class="view"><img src="autotrace.svg" alt="Мереживо після автотрасування" style="width:100%;left:0;top:0"></div><figcaption class="cap"><b>Автотрасування</b><span class="muted">деталі злиплись</span></figcaption></figure>
+    <figure class="panel good" style="margin:0"><div class="view"><img src="digits-52.svg" alt="Мереживо, зроблене вручну" style="width:476%;left:0;top:0"></div><figcaption class="cap"><b>Вручну</b><span class="muted">кожен зубчик однаковий</span></figcaption></figure>
+  </div>
+  <div class="compare-list rv">
+    <div><strong>Отвори від ~0,9 мм</strong>при висоті цифр 25 см: дрібні деталі не забиваються фарбою на тканині.</div>
+    <div><strong>Перемички від 0,5 мм</strong>мереживо не рветься і не плямить при друці.</div>
+    <div><strong>Шари за кольорами</strong>кожен колір окремою групою: легко змінити колір чи розмір у CorelDRAW або Illustrator.</div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head rv">
+    <h2>Елементи окремо</h2>
+    <p class="muted">Кожен елемент можна поставити на груди, спину чи рукав окремо. Розкладку на футболці вище зробив як варіант, підлаштую під ваш макет.</p>
+  </div>
+  <div class="els">
+    <div class="el big rv"><img src="digits-52.svg" alt="Цифри 52 з мереживом, прапором, гербом і кактусом" width="952" height="648"><div class="meta"><span><b>«52»</b> · прапор, мереживо, герб, кактус</span><span>SVG · PDF</span></div></div>
+    <div class="el rv"><img src="friendly.svg" alt="Напис FRIENDLY по дузі" width="762" height="231"><div class="meta"><span><b>FRIENDLY</b> · по дузі, букви в кривих</span><span>SVG</span></div></div>
+    <div class="el rv"><img src="mvp.svg" alt="Напис MVP з потертістю" width="485" height="256" style="max-width:62%;margin:0 auto"><div class="meta"><span><b>MVP</b> · потертість теж вектором</span><span>SVG</span></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head rv"><h2>Файли</h2><p class="muted">Відкрийте будь-який у CorelDRAW або Illustrator: усе вже в кривих, кольори окремими об'єктами.</p></div>
+  <table class="files rv">
+    <tr><td>Принт повністю</td><td class="mut">FRIENDLY + 52 + MVP, прозорий фон</td><td><a href="print-full.svg" download>SVG</a><a href="print-full.pdf" download>PDF</a><a href="print-full.eps" download>EPS</a></td></tr>
+    <tr><td>Цифри «52»</td><td class="mut">шари: зелений, білий, червоний, мереживо, герб, кактус</td><td><a href="digits-52.svg" download>SVG</a><a href="digits-52.pdf" download>PDF</a></td></tr>
+    <tr><td>FRIENDLY</td><td class="mut">напис по дузі</td><td><a href="friendly.svg" download>SVG</a></td></tr>
+    <tr><td>MVP</td><td class="mut">з потертістю</td><td><a href="mvp.svg" download>SVG</a></td></tr>
+  </table>
+  <p class="note">Concept, зроблений до замовлення, щоб показати підхід. Герб: офіційна векторна емблема з відкритого доступу, у роботі звірю кольори з вашим. Шрифти підберу точніше під ваші фото. Файл CDR окремо не зберігаю, бо працюю не в CorelDRAW, але Corel відкриває SVG, PDF і EPS одразу в кривих.</p>
+</section>
+
+</div>
+<footer><div class="wrap">Ернст Огар · вектор і макети під друк</div></footer>
 <div class="mark">DEMO · ERIKWORKK</div>
-</body></html>
+
+<script>
+(()=>{
+  // lens
+  const tee=document.getElementById('tee'),pr=document.getElementById('print'),lens=document.getElementById('lens'),li=document.getElementById('lensImg'),hint=document.getElementById('hint');
+  const Z=5;
+  function show(cx,cy){
+    const r=pr.getBoundingClientRect(),t=tee.getBoundingClientRect();
+    const x=cx-r.left,y=cy-r.top;
+    if(x<0||y<0||x>r.width||y>r.height){lens.classList.remove('on');return}
+    const L=lens.offsetWidth;
+    li.style.width=(r.width*Z)+'px';li.style.height=(r.height*Z)+'px';
+    li.style.left=(L/2-x*Z)+'px';li.style.top=(L/2-y*Z)+'px';
+    lens.style.left=(cx-t.left-L/2)+'px';lens.style.top=(cy-t.top-L-14)+'px';
+    lens.classList.add('on');hint.style.opacity=0;
+  }
+  tee.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')show(e.clientX,e.clientY)});
+  tee.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')lens.classList.remove('on')});
+  tee.addEventListener('click',e=>{show(e.clientX,e.clientY)});
+  document.addEventListener('scroll',()=>lens.classList.remove('on'),{passive:true});
+
+  // plates
+  const host=document.getElementById('svgHost'),stage=document.getElementById('stage'),note=document.getElementById('note');
+  const notes={
+    'all':'Усі шари разом. Біла підкладка під кольорами не потрібна для DTF, для шовкографії додам її окремим шаром.',
+    'plate-green':'Зелена плівка: лише ліві смуги обох цифр. Отвори мережива над нею друкуються зеленим, тому їх видно.',
+    'plate-red':'Червона плівка: праві смуги. Межа з мереживом рівна, без «сходинок» від растру.',
+    'plate-white':'Біла середня смуга. Під гербом лишається білою, герб лягає зверху.',
+    'plate-lace':'Мереживо одним контуром з отворами: зубчики, пелюстки, ромби і зовнішні «пiко» однакові по всьому периметру.',
+    'arms cactus':'Герб і кактус окремими групами. Для шовкографії спрощу їх до 4–5 плашок, для DTF лишу повний колір.'
+  };
+  fetch('digits-52.svg').then(r=>r.text()).then(t=>{host.innerHTML=t;host.style.aspectRatio='';const s=host.querySelector('svg');s.removeAttribute('width');s.removeAttribute('height')}).catch(()=>{host.innerHTML='<img src="digits-52.svg" alt="Цифри 52" style="width:100%">'});
+  document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));
+    const l=b.dataset.l,ids=l.split(' ');
+    const gs=host.querySelectorAll('svg > g[id]');
+    stage.classList.toggle('solo',l!=='all');
+    gs.forEach(g=>g.classList.toggle('off',l!=='all'&&!ids.includes(g.id)));
+    note.textContent=notes[l];
+  }));
+
+  // reveal
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3*60)+'ms';io.observe(el)});
+})();
+</script>
+</body>
+</html>
