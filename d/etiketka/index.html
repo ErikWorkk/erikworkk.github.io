@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Етикетка автохімії 1 л і 5 л — приклад адаптації (concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF0F2;--ink:#15171C;--mut:#585E66;--acc:#FF5A1F;--line:#CFD3D8}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 64px}
+header{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;margin-bottom:32px}
+h1{font-size:clamp(28px,4vw,44px);font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.lead{color:var(--mut);max-width:600px;margin-top:10px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.ctrl button{font:600 14px Inter,sans-serif;border:1.5px solid var(--ink);background:transparent;color:var(--ink);padding:10px 16px;border-radius:999px;cursor:pointer}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scene{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-end}
+figure{position:relative}
+.l1{width:min(80vw,300px)}
+.l5{width:min(90vw,500px)}
+.frame{position:relative;box-shadow:0 30px 40px -26px rgba(21,23,28,.5)}
+.frame img{display:block;width:100%;height:auto}
+.cap{text-align:center;font-size:13px;color:var(--mut);margin-top:12px}
+.z{position:absolute;pointer-events:none;opacity:0;transition:opacity .35s}
+.zones .z{opacity:1}
+.z span{position:absolute;left:-2px;top:-19px;font:700 10px Inter,sans-serif;background:rgba(255,255,255,.94);color:var(--ink);padding:2px 5px;border-radius:3px;white-space:nowrap}
+.trim{border:1.5px dashed #00A3FF}
+.trim span{top:auto;bottom:-20px;left:0;color:#0077bb}
+.safe{border:1px solid rgba(0,163,255,.55)}
+.must{background:rgba(226,0,26,.13);border:2px solid #E2001A}
+.ink{background:rgba(255,90,31,.18);border:2px solid var(--acc)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:52px}
+.note{border-top:2px solid var(--ink);padding-top:12px}
+.note b{display:block;font-size:15px;margin-bottom:4px}
+.note p{color:var(--mut);font-size:14px}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.dl a{font:700 14px Inter,sans-serif;color:#fff;background:var(--acc);padding:12px 18px;border-radius:10px;text-decoration:none}
+.dl a.s{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.mark{position:fixed;right:12px;bottom:10px;font:600 10px Inter,sans-serif;letter-spacing:.1em;color:var(--mut);opacity:.7}
+@media (max-width:640px){.wrap{padding:28px 16px 56px}.z span{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div>
+      <span class="tag">Концепт · умовний бренд</span>
+      <h1>Одна етикетка на 1&nbsp;л і 5&nbsp;л:<br>перекомпоновка, а не масштаб</h1>
+      <p class="lead">KREMEN — вигаданий бренд, склад і H/P-фрази для прикладу. Показую підхід: обов'язковий блок з піктограмою і полем для партії вміщується на обох об'ємах, а лицьова частина лишається впізнаваною на полиці.</p>
+    </div>
+    <div class="ctrl"><button id="bz" aria-pressed="false">Показати зони</button></div>
+  </header>
+
+  <div class="scene">
+    <figure class="l1">
+      <div class="frame">
+        <img src="label-1l.svg" alt="Етикетка 1 л, 100×140 мм" width="106" height="146">
+        <div class="z trim" style="left:2.83%;right:2.83%;top:2.05%;bottom:2.05%"><span>обріз 100×140 мм, виліт 3 мм</span></div>
+        <div class="z safe" style="left:5.66%;right:5.66%;top:4.11%;bottom:4.11%"></div>
+        <div class="z must" style="left:5.66%;right:5.66%;top:67.6%;height:19%"><span>піктограма 13 мм + H/P, текст ≥ 6 pt</span></div>
+        <div class="z ink" style="left:40.7%;width:24.5%;top:87.2%;height:8%"><span>принтер</span></div>
+      </div>
+      <figcaption class="cap">1 л · 100×140 мм</figcaption>
+    </figure>
+    <figure class="l5">
+      <div class="frame">
+        <img src="label-5l.svg" alt="Етикетка 5 л, 170×150 мм" width="176" height="156">
+        <div class="z trim" style="left:1.7%;right:1.7%;top:1.92%;bottom:1.92%"><span>обріз 170×150 мм, виліт 3 мм</span></div>
+        <div class="z safe" style="left:3.41%;right:3.41%;top:3.85%;bottom:3.85%"></div>
+        <div class="z must" style="left:57.4%;right:5.6%;top:38%;height:29.6%"><span>піктограма 25 мм + H/P</span></div>
+        <div class="z ink" style="left:78.4%;right:5.6%;top:87.2%;height:8.3%"><span>принтер</span></div>
+      </div>
+      <figcaption class="cap">5 л · 170×150 мм</figcaption>
+    </figure>
+  </div>
+
+  <div class="notes">
+    <div class="note"><b>Обов'язкове не губиться</b><p>Піктограма небезпеки, H/P-фрази, склад, виробник і штрихкод стоять одним блоком. Піктограма 13 мм на 1 л і 25 мм на 5 л, з запасом до мінімумів CLP (10 і 23 мм). Дрібний текст не нижче 6 pt.</p></div>
+    <div class="note"><b>5 л — інша сітка</b><p>Каністра ширша, тому лице і інструкція стали двома колонками, розведення винесене в таблицю, а «5 л» видно з іншого кінця полиці. Кольори, шрифт і порядок блоків ті самі.</p></div>
+    <div class="note"><b>Готово до друку</b><p>PDF 1:1 з вильотами 3 мм, текст у кривих, порожнє поле під дату й партію для принтера на лінії. Під вашу друкарню і висічку переведу в CMYK і підженю відступи.</p></div>
+  </div>
+
+  <div class="dl">
+    <a href="labels-print.pdf" download>PDF для друку (2 сторінки)</a>
+    <a class="s" href="label-1l.svg" download>SVG 1 л</a>
+    <a class="s" href="label-5l.svg" download>SVG 5 л</a>
+  </div>
+</div>
+<div class="mark">DEMO · ERIKWORKK</div>
+<script>
+const app=document.getElementById('app'),bz=document.getElementById('bz');
+bz.onclick=()=>{const on=app.classList.toggle('zones');bz.setAttribute('aria-pressed',on)};
+</script>
+</body>
+</html>
