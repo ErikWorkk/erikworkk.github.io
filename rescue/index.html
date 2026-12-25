@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rescuing an AI-built booking app: 5 bugs, before and after (concept)</title>
+<meta name="description" content="Concept case study: a booking form with five bugs planted on purpose. Run each bug, then run the fix and read the code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#eef1ee;--ink:#1a2320;--mute:#53605a;--line:#c6cfc9;--card:#fbfcfb;--bad:#b3341c;--badbg:#f9e2dc;--ok:#1c6b45;--okbg:#d9eee1;--code:#1a2320;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 "Bricolage Grotesque",Georgia,serif;-webkit-font-smoothing:antialiased}
+.w{max-width:1160px;margin:0 auto;padding-inline:max(4vw,18px)}
+a{color:inherit;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+header{display:flex;justify-content:space-between;gap:16px;padding:16px 0;font-size:15px}
+header a,footer a{display:inline-flex;align-items:center;min-height:44px}
+h1{font-size:clamp(34px,4.6vw,56px);line-height:1.05;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(27px,3.2vw,39px);line-height:1.12;letter-spacing:-.02em;font-weight:700}
+.lead{max-width:64ch;color:var(--mute);font-size:18px;margin:14px 0 0}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:40px;margin:32px 0 0;align-items:start}
+.bugs{display:grid;border-top:1px solid var(--line)}
+.bug{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 12px;cursor:pointer;min-height:64px;transition:background .16s}
+.bug b{font-size:19px;line-height:1.25;font-weight:700}
+.bug span{grid-column:1;color:var(--mute);font-size:15.5px;line-height:1.4}
+.bug em{grid-row:1/3;grid-column:2;font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap}
+.bug em.bad{color:var(--bad);font-weight:700}.bug em.ok{color:var(--ok);font-weight:700}
+.bug[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 2px var(--ink)}
+@media(hover:hover){.bug:hover{background:var(--card)}}
+.app{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sw{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.sw button{border:0;background:#dfe5e1;min-height:50px;cursor:pointer;font-weight:700;transition:background .16s,color .16s}
+.sw button:focus-visible{outline-offset:-4px}
+.sw button[aria-pressed=true][data-v=bad]{background:var(--bad);color:#fff}
+.sw button[aria-pressed=true][data-v=ok]{background:var(--ok);color:#fff}
+.in{padding:20px 22px 22px}
+.in h3{font-size:23px;line-height:1.2}
+.in>p{color:var(--mute);font-size:15.5px;margin:2px 0 14px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+input,select{height:46px;border:1px solid #8d9a93;border-radius:6px;background:#fff;padding:0 11px;color:var(--ink);font-size:16px;width:100%}
+.full{grid-column:1/-1}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{min-height:46px;padding:0 18px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;cursor:pointer;transition:transform .14s var(--ease)}
+.btn.alt{background:none;color:var(--ink)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.55;cursor:default}
+.res{margin-top:16px;padding:12px 14px;border-radius:6px;font-size:16px;line-height:1.45;background:#e6ebe7;min-height:72px}
+.res.bad{background:var(--badbg);color:#7d2110}.res.ok{background:var(--okbg);color:#12492f}
+.db{margin-top:14px;font-size:15px;min-height:190px}
+.db p{color:var(--mute);margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 "JetBrains Mono",monospace}
+td{border-top:1px solid var(--line);padding:6px 8px 6px 0;white-space:nowrap}
+.why{margin:72px 0 0;scroll-margin-top:16px}
+.why>p{max-width:64ch;color:var(--mute);margin-top:10px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.cmp h3{font-size:17px;margin-bottom:8px}
+pre{background:var(--code);color:#e4ebe6;border-radius:8px;padding:18px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",monospace;min-height:440px}
+.how{margin:80px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:40px}
+.how ol{padding-left:1.3em;display:grid;gap:14px}
+.how li::marker{font-weight:700}
+footer{border-top:1px solid var(--line);padding:18px 0 36px;color:var(--mute);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;justify-content:space-between}
+@media(max-width:860px){.lab,.how{grid-template-columns:minmax(0,1fr);gap:26px}.app{scroll-margin-top:10px}.cmp{grid-template-columns:minmax(0,1fr)}pre{min-height:0}.why{margin-top:56px}.how{margin:56px 0}}
+@media(max-width:420px){.in{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+<header><a href="../en/">Erik O, all work</a><a href="#code">Read the code</a></header>
+<main>
+<h1>The AI built it. Then real people used it.</h1>
+<p class="lead">This booking form works in a demo and breaks with customers. Pick a bug, run it, then switch to the fixed version. It is a concept: I planted the five bugs myself, and there is no client behind it.</p>
+<section class="lab" aria-label="Try the bugs">
+  <div class="bugs" id="bugs"></div>
+  <div class="app" id="app">
+    <div class="sw" role="group" aria-label="Version"><button type="button" data-v="bad" aria-pressed="true">Broken version</button><button type="button" data-v="ok" aria-pressed="false">Fixed version</button></div>
+    <form class="in" id="form" novalidate>
+      <h3>Book a bike repair</h3><p>Harbour Cycles, a made-up shop</p>
+      <div class="f">
+        <label class="full">Name<input id="name" autocomplete="off"></label>
+        <label>Date<input id="date" type="date"></label>
+        <label>Time<select id="time"><option>10:00</option><option>11:00</option><option>12:00</option></select></label>
+      </div>
+      <div class="act"><button class="btn" id="run" type="button"></button><button class="btn alt" id="reset" type="button">Reset</button></div>
+      <div class="res" id="res" role="status" aria-live="polite"></div>
+      <div class="db"><p id="dbt"></p><div class="scroll"><table><tbody id="rows"></tbody></table></div></div>
+    </form>
+  </div>
+</section>
+<section class="why" id="code">
+  <h2 id="ct"></h2><p id="cw"></p>
+  <div class="cmp"><div><h3>Before</h3><pre tabindex="0"><code id="cb"></code></pre></div><div><h3>After</h3><pre tabindex="0"><code id="ca"></code></pre></div></div>
+</section>
+<section class="how">
+  <h2>How I'd fix yours</h2>
+  <ol>
+    <li>You show me the bug and give me access to a copy of the project, not the live one.</li>
+    <li>I reproduce it first. If I can't make it break, I tell you before you pay for a guess.</li>
+    <li>I change as little as possible and leave the parts that work alone.</li>
+    <li>You get the fix, a short note on the cause, and the steps to check it yourself.</li>
+  </ol>
+</section>
+</main>
+<footer><span>DEMO · ERIKWORKK. The server and database on this page are simulated in your browser.</span><a href="../en/">More work</a></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id), wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* simulated backend */
+let db=[], keys=new Set(), online=true;
+const seed=()=>{db=[{name:'Maria K.',date:'2027-03-02',time:'10:00',owner:'maria'},{name:'Tom B.',date:'2027-03-04',time:'12:00',owner:'tom'}];keys=new Set();online=true};
+const server={
+  async insert(row){await wait(450);if(!online)throw new Error('Failed to fetch');db.push(row)},
+  async insertOnce(key,row){await wait(450);if(keys.has(key))return'duplicate';keys.add(key);db.push(row);return'created'},
+  async insertSlot(row){await wait(450);if(db.some(b=>b.date===row.date&&b.time===row.time))return{error:'slot_taken'};db.push(row);return{ok:true}},
+  async selectAll(){await wait(300);return db.slice()},
+  async selectMine(user){await wait(300);return db.filter(b=>b.owner===user)}
+};
+const vals=()=>({name:$('name').value.trim()||'Guest',date:$('date').value||'2027-03-10',time:$('time').value,owner:'you'});
+const NY={timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric'}, UTC={...NY,timeZone:'UTC'};
+const fmt=(d,o)=>new Intl.DateTimeFormat('en-US',o).format(new Date(d));
+const B=[
+{t:'Double booking',s:'A double click creates two orders',a:'Double-click “Book”',
+ w:'The button stays live while the request is running, and the server accepts the same order twice. Locking the button is not enough, because a retry on a weak connection does the same thing. The server has to recognise the repeat.',
+ async bad(){const v=vals();await Promise.all([server.insert(v),server.insert(v)]);return'Two identical bookings were saved. The shop now waits for the same customer twice.'},
+ async ok(){const v=vals(),k='form-1';await Promise.all([server.insertOnce(k,v),server.insertOnce(k,v)]);return'Two clicks, one booking. The server recognised the second request and ignored it.'},
+ b:`async function onBook() {
+  await supabase
+    .from('bookings')
+    .insert(form)
+}`,
+ c:`// one key per form, reused on every retry
+const key = useRef(crypto.randomUUID())
+
+async function onBook() {
+  setSaving(true)
+  const { error } = await supabase
+    .from('bookings')
+    .insert({ ...form,
+      request_key: key.current })
+  setSaving(false)
+
+  // already saved by the first click
+  const repeat = error?.code === '23505' &&
+    error.message.includes('request_key')
+  if (error && !repeat) showError(error)
+}
+// SQL: request_key uuid not null unique`},
+{t:'Same slot, two customers',s:'Two people book 10:00 at once',a:'Two people book now',
+ w:'The app asks “is it free?” and then saves. Between those two steps somebody else asks the same question and also hears “yes”. Only the database can settle this, with a unique rule on date and time.',
+ async bad(){const v=vals();const free=()=>!db.some(b=>b.date===v.date&&b.time===v.time);const one=async n=>{const f=free();await wait(200);if(f){await server.insert({...v,name:n});return 1}return 0};const r=await Promise.all([one(v.name),one('Another visitor')]);return r[0]+r[1]===2?'Both saw a free slot and both got it. Somebody will be turned away at the door.':'That slot was already taken before either of them came. Pick another time and run it again.'},
+ async ok(){const v=vals();const r=await Promise.all([server.insertSlot(v),server.insertSlot({...v,name:'Another visitor'})]);return r.some(x=>x.ok)?'One booking saved. The second visitor was told the slot had just been taken.':'That slot was already taken, so both visitors were told to pick another time.'},
+ b:`const { data } = await supabase
+  .from('bookings').select()
+  .eq('date', date).eq('time', time)
+
+if (data.length === 0) {
+  // someone else can get here too
+  await supabase.from('bookings')
+    .insert({ date, time, name })
+}`,
+ c:`-- SQL, once
+alter table bookings
+  add constraint one_per_slot
+  unique (date, time);
+
+// app
+const { error } = await supabase
+  .from('bookings')
+  .insert({ date, time, name })
+
+if (error?.code === '23505')
+  setMessage('That slot was just taken.')`},
+{t:'Anyone can read your customers',s:'The list is open to every visitor',a:'Open the list as a stranger',
+ w:'The public key in the page is meant to be public. The hole is the table behind it: with row-level security switched off, that key can read every row. With a policy, each customer gets only their own.',
+ async bad(){const r=await server.selectAll();return'A stranger just read '+r.length+' bookings with names and dates: '+r.map(x=>x.name).join(', ')},
+ async ok(){const r=await server.selectMine('stranger');return'The stranger got '+r.length+' rows. Signed-in customers still see their own bookings.'},
+ b:`-- table created without security
+create table bookings (
+  id uuid primary key,
+  user_id uuid,
+  name text,
+  date date,
+  time time
+);`,
+ c:`alter table bookings
+  enable row level security;
+
+create policy "read own bookings"
+  on bookings for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+create policy "create own bookings"
+  on bookings for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);`},
+{t:'The date moves by a day',s:'Customers in the US see yesterday',a:'Show the date in New York',
+ w:'JavaScript reads a plain date such as 2027-03-10 as midnight UTC. In New York that is still the evening before. A calendar date has no time zone, so it has to be shown without shifting it.',
+ async bad(){const v=vals();await wait(250);return'Booked for '+v.date+'. A visitor in New York sees “'+fmt(v.date,NY)+'”, one day early.'},
+ async ok(){const v=vals();await wait(250);return'Booked for '+v.date+'. A visitor in New York sees “'+fmt(v.date,UTC)+'”, the correct day.'},
+ b:`const label = new Date(booking.date)
+  .toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric'
+  })`,
+ c:`const label = new Date(booking.date)
+  .toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC' // a date, not a moment
+  })`},
+{t:'“Thank you” when it failed',s:'The order is lost and nobody knows',a:'Book with no connection',
+ w:'The error is caught and thrown away, so the thank-you message appears whatever happens. The fix is to say thank you only after the server confirms, keep what the customer typed, and offer another try.',
+ async bad(){online=false;try{await server.insert(vals())}catch(e){}$('name').value='';return'“Thank you, you are booked!” Nothing was saved, and the form was cleared.'},
+ async ok(){online=false;try{await server.insert(vals());return'Booked.'}catch(e){return'“We could not save this. Your details are still here, please try again.” The customer knows, and the form is intact.'}},
+ b:`try {
+  await saveBooking(form)
+} catch (e) {
+  console.log(e)
+}
+setForm(empty)
+setMessage('Thank you, you are booked!')`,
+ c:`try {
+  await saveBooking(form)
+  setForm(empty)
+  setMessage('Thank you, you are booked!')
+} catch (e) {
+  reportError(e)
+  setMessage('We could not save this. ' +
+    'Your details are still here, ' +
+    'please try again.')
+}`}
+];
+let i=0,v='bad',busy=false;const state=B.map(()=>'');
+$('bugs').innerHTML=B.map((b,n)=>`<button type="button" class="bug" data-n="${n}"><b>${b.t}</b><span>${b.s}</span><em></em></button>`).join('');
+const rows=()=>{$('dbt').textContent='In the database: '+db.length+' bookings';$('rows').replaceChildren(...db.map(b=>{const tr=document.createElement('tr');[b.name,b.date,b.time].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.append(td)});return tr}))};
+function fill(){$('name').value='Alex P.';$('date').value='2027-03-10';$('time').value='10:00'}
+function draw(){
+  document.querySelectorAll('.bug').forEach((el,n)=>{el.setAttribute('aria-pressed',n===i);const e=el.querySelector('em');e.textContent=state[n]==='ok'?'Fixed':state[n]==='bad'?'Broken':'';e.className=state[n]});
+  document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  const b=B[i];$('run').textContent=b.a;$('ct').textContent=b.t;$('cw').textContent=b.w;$('cb').textContent=b.b;$('ca').textContent=b.c}
+function clear(){seed();fill();rows();$('res').className='res';$('res').textContent=v==='bad'?'Press the button to make it break.':'Press the button to run the same steps on the fixed version.'}
+$('bugs').onclick=e=>{const b=e.target.closest('.bug');if(!b||busy)return;i=+b.dataset.n;v='bad';clear();draw();if(innerWidth<=860)$('app').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+document.querySelector('.sw').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;v=b.dataset.v;clear();draw()};
+$('reset').onclick=()=>{if(!busy)clear()};
+$('form').onsubmit=e=>e.preventDefault();
+$('run').onclick=async()=>{if(busy)return;busy=true;$('run').disabled=true;seed();$('res').className='res';$('res').textContent='Running…';
+  const m=await B[i][v]();state[i]=v;rows();$('res').className='res '+v;$('res').textContent=m;busy=false;$('run').disabled=false;draw()};
+clear();draw();
+</script>
+</body>
+</html>
