@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiny Snout — коробка і стік під друк (concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F1EA;--ink:#123038;--mut:#56646A;--acc:#FF7657;--teal:#0E4A57}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.wrap{max-width:1200px;margin:0 auto;padding:40px 24px 64px}
+header{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;margin-bottom:32px}
+h1{font-size:clamp(28px,4vw,44px);font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.lead{color:var(--mut);max-width:640px;margin-top:10px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.ctrl button{font:600 14px Inter,sans-serif;border:1.5px solid var(--ink);background:transparent;color:var(--ink);padding:10px 16px;border-radius:999px;cursor:pointer}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scene{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.15fr);gap:28px;align-items:start}
+figure{background:#fff;border-radius:14px;padding:14px;box-shadow:0 24px 40px -30px rgba(18,48,56,.45)}
+figure img{display:block;width:100%;height:auto}
+figure .t{display:none}
+.zones figure .c{display:none}.zones figure .t{display:block}
+.cap{font-size:13px;color:var(--mut);margin-top:10px;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:44px}
+.note{border-top:2px solid var(--ink);padding-top:12px}
+.note b{display:block;font-size:15px;margin-bottom:4px}
+.note p{color:var(--mut);font-size:14px}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.dl a{font:700 14px Inter,sans-serif;color:#fff;background:var(--teal);padding:12px 18px;border-radius:10px;text-decoration:none}
+.dl a.s{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.mark{position:fixed;right:12px;bottom:10px;font:600 10px Inter,sans-serif;letter-spacing:.1em;color:var(--mut);opacity:.7}
+@media (max-width:760px){h1 br{display:none}.wrap{padding:28px 16px 56px}.scene{grid-template-columns:1fr}.scene figure:last-child{max-width:340px;margin:0 auto;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div>
+      <span class="tag">Concept · до ставки на Freelancehunt</span>
+      <h1>Tiny Snout: коробка і стік<br>одразу на розгортці друкарні</h1>
+      <p class="lead">Перший начерк під ваш бриф: коробка з клапанами (70×35×110 мм) і стік 30×120 мм з порошком 1 г. Розміри умовні, під штамп вашої друкарні перебудую. Склад і таблицю дозування підставлю з вашого тексту, тут стоять заглушки.</p>
+    </div>
+    <div class="ctrl"><button id="bz" aria-pressed="false">Показати технічні зони</button></div>
+  </header>
+
+  <div class="scene">
+    <figure>
+      <img class="c" src="box.png" alt="Розгортка коробки Tiny Snout" width="1548" height="1465">
+      <img class="t" src="box-tech.png" alt="Розгортка коробки з лініями різу, згину, вильотами і безпечними зонами" width="1548" height="1465" loading="lazy">
+      <figcaption class="cap">Коробка · розгортка з клапанами, виліт 3 мм</figcaption>
+    </figure>
+    <figure>
+      <img class="c" src="stick.png" alt="Стік Tiny Snout, плоска розгортка" width="603" height="886">
+      <img class="t" src="stick-tech.png" alt="Стік із зонами запайки, швом і насічкою" width="603" height="886" loading="lazy">
+      <figcaption class="cap">Стік · плоска розгортка 72×120 мм</figcaption>
+    </figure>
+  </div>
+  <div class="legend">
+    <span><i style="border-color:#E6007E"></i>різ</span>
+    <span><i style="border-color:#00A0E3;border-top-style:dashed"></i>згин</span>
+    <span><i style="border-color:#E6007E;border-top-style:dotted"></i>виліт 3 мм</span>
+    <span><i style="border-color:#00A0E3;border-top-width:1px"></i>безпечна зона 3 мм</span>
+  </div>
+
+  <div class="notes">
+    <div class="note"><b>Стік: шви не їдять текст</b><p>Зверху і знизу по 10 мм запайки, ззаду шов. Назва йде вздовж 30-міліметрового лиця, а «1 stick = 1 meal» і 1 г стоять у вільній зоні, тому нічого не зминається в шві й не ріжеться насічкою.</p></div>
+    <div class="note"><b>Коробка читається з будь-якого боку</b><p>Лице — назва і що це, бік — як давати за три кроки, зворот — склад, дозування, штрихкод і порожнє поле під партію та термін для принтера, кришка — назва для викладки згори.</p></div>
+    <div class="note"><b>Що отримаєте у фіналі</b><p>Обидва макети в CMYK під профіль вашої друкарні, текст у кривих, виліт 3 мм, окремий шар штампа, PDF для друку і вихідні файли. Тут прев'ю в RGB, але текст у PDF уже в кривих.</p></div>
+  </div>
+
+  <div class="dl">
+    <a href="tiny-snout-print.pdf" download>PDF 1:1 (2 сторінки)</a>
+    <a class="s" href="box.svg" download>SVG коробки</a>
+    <a class="s" href="stick.svg" download>SVG стіка</a>
+  </div>
+</div>
+<div class="mark">DEMO · ERIKWORKK</div>
+<script>
+const app=document.getElementById('app'),bz=document.getElementById('bz');
+bz.onclick=()=>{const on=app.classList.toggle('zones');bz.setAttribute('aria-pressed',on)};
+</script>
+</body>
+</html>
