@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>СушіКіт — ролап 100×200, перший ескіз (concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1EA;--ink:#14231C;--mut:#5E6B64;--acc:#E5402A;--line:#D9D2C4}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 64px}
+header{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;margin-bottom:28px}
+h1{font-size:clamp(28px,4vw,44px);font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.lead{color:var(--mut);max-width:560px;margin-top:10px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.ctrl button{font:600 14px Inter,sans-serif;border:1.5px solid var(--ink);background:transparent;color:var(--ink);padding:10px 16px;border-radius:999px;cursor:pointer}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stage{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
+.scene{display:flex;gap:min(5vw,56px);justify-content:center;align-items:flex-end;padding:24px 12px 0;transition:transform .6s cubic-bezier(.2,.7,.2,1);transform-origin:50% 30%}
+.far .scene{transform:scale(.32)}
+.far .stage{filter:blur(.4px)}
+.far .ruler{opacity:0}
+.far .z{opacity:0!important}
+.roll{position:relative;width:min(40vw,340px)}
+.frame{position:relative}
+.roll img{display:block;width:100%;aspect-ratio:1006/2006;box-shadow:0 30px 40px -24px rgba(20,35,28,.45)}
+.roll .base{height:14px;margin:0 -10px;background:linear-gradient(#9aa29e,#6c7470);border-radius:3px}
+.roll .bar{position:absolute;top:-6px;left:-6px;right:-6px;height:8px;background:#7c8480;border-radius:3px}
+.cap{text-align:center;font-size:13px;color:var(--mut);margin-top:10px}
+.z{position:absolute;left:0;right:0;pointer-events:none;opacity:0;transition:opacity .35s}
+.zones .z{opacity:1}
+.z span{position:absolute;right:6px;max-width:92%;white-space:normal;font:700 11px Inter,sans-serif;background:rgba(255,255,255,.92);color:var(--ink);padding:3px 6px;border-radius:4px;}
+.z.eye{top:10.1%;height:29.9%;background:rgba(82,196,120,.22);border-top:2px dashed #2f9e5a;border-bottom:2px dashed #2f9e5a}
+.z.eye span{top:6px}
+.z.low{top:50%;bottom:0;background:repeating-linear-gradient(135deg,rgba(0,0,0,.0) 0 10px,rgba(0,0,0,.13) 10px 20px)}
+.z.low span{top:6px}
+.z.c40{top:79.9%;height:0;border-top:2px dashed var(--acc)}
+.z.c40 span{top:-24px;color:var(--acc)}
+.z.cas{top:92.4%;bottom:0;background:rgba(224,106,58,.55)}
+.z.cas span{top:4px}
+.z.topb{top:0;height:2.15%;background:rgba(224,106,58,.55)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:40px}
+.note{border-top:2px solid var(--ink);padding-top:12px}
+.note b{display:block;font-size:15px;margin-bottom:4px}
+.note p{color:var(--mut);font-size:14px}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.dl a{font:700 14px Inter,sans-serif;color:var(--bg);background:var(--acc);padding:12px 18px;border-radius:10px;text-decoration:none}
+.dl a.s{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.ruler{position:relative;width:46px;align-self:stretch}
+.ruler div{position:absolute;left:0;right:0;border-top:1px solid var(--ink);font-size:11px;color:var(--mut);padding-top:2px}
+.mark{position:fixed;right:12px;bottom:10px;font:600 10px Inter,sans-serif;letter-spacing:.1em;color:var(--mut);opacity:.7}
+@media (max-width:640px){.z span{font-size:9px;padding:2px 4px}.stage{grid-template-columns:1fr}.ruler{display:none}.roll{width:68vw}.wrap{padding:28px 16px 56px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div>
+      <span class="tag">Ескіз 1 з 3 · concept</span>
+      <h1>Ролап «СушіКіт» 100×200 см:<br>кіт, який обіймає рол</h1>
+      <p class="lead">Перший ескіз під вашу задачу. Логотип, фото, телефон і адреса тут тимчасові: підставлю ваші. Обігрую назву: слоган «Кіт знає, де смачно» стоїть на рівні очей, QR з меню вище 40 см від підлоги.</p>
+    </div>
+    <div class="ctrl">
+      <button id="bz" aria-pressed="false">Показати зони</button>
+      <button id="bf" aria-pressed="false">Як з 5 метрів</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="ruler" id="ruler" aria-hidden="true"></div>
+    <div class="scene">
+      <figure class="roll">
+        <div class="bar"></div>
+        <div class="frame"><img src="rollup-sushikit.svg" alt="Ролап СушіКіт: логотип, слоган, кіт з ролом, QR меню і контакти">
+        <div class="z topb"><span>планка ~4 см</span></div>
+        <div class="z eye"><span>рівень очей 120–180 см</span></div>
+        <div class="z low"><span>нижче 1 м дрібне не видно</span></div>
+        <div class="z c40"><span>QR і контакти не нижче 40 см</span></div>
+        <div class="z cas"><span>касета 10–15 см</span></div>
+        </div>
+        <div class="base"></div>
+        <figcaption class="cap">Ескіз 1 — «Кіт знає, де смачно»</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note"><b>Що далі</b><p>Ще 2 концепції в іншому настрої (наприклад, світла з фото ролів і гумористична з котом-кухарем), ви обираєте одну, я доводжу її і показую на мокапі.</p></div>
+    <div class="note"><b>Ваші фото</b><p>Тут роли намальовані вектором. Якщо дасте фото продукції, поставлю їх з вирізкою і підніму соковитість, щоб на друку не було сіро.</p></div>
+    <div class="note"><b>Готово до друку</b><p>PDF 1:1 (1006×2006 мм з вильотами 3 мм), текст у кривих. Перед здачею переведу в CMYK під профіль вашої друкарні і віддам редагований файл.</p></div>
+  </div>
+
+  <div class="dl">
+    <a href="sushikit-print.pdf" download>PDF ескізу 1:1</a>
+    <a class="s" href="rollup-sushikit.svg" download>SVG</a>
+  </div>
+</div>
+<div class="mark">DEMO · ERIKWORKK</div>
+<script>
+const app=document.getElementById('app'),bz=document.getElementById('bz'),bf=document.getElementById('bf');
+bz.onclick=()=>{const on=app.classList.toggle('zones');bz.setAttribute('aria-pressed',on)};
+bf.onclick=()=>{const on=app.classList.toggle('far');bf.setAttribute('aria-pressed',on);bf.textContent=on?'Повернути':'Як з 5 метрів'};
+function ruler(){const r=document.getElementById('ruler'),img=document.querySelector('.roll img');if(!img||!r)return;
+  const sr=r.getBoundingClientRect(),ir=img.getBoundingClientRect();r.innerHTML='';
+  for(let cm=0;cm<=200;cm+=20){const y=ir.top-sr.top+ir.height*((2003-cm*10)/2006);const d=document.createElement('div');d.style.top=y+'px';d.textContent=cm+' см';r.appendChild(d)}}
+window.addEventListener('load',ruler);window.addEventListener('resize',ruler);
+</script>
+</body>
+</html>
